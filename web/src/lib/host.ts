@@ -24,9 +24,18 @@ export function hostBase(h: HostRef | null): string {
   return h ? `/h/${encodeURIComponent(h.name)}` : ''
 }
 
-/** A path on the page's own host as seen for host `h`: only /api/ paths move. */
+/**
+ * The page's own look (theme, palettes, wallpaper) is the page's, not the
+ * shown host's: one page shows every host in the same layout, top bar and
+ * colours, and only the board changes on a switch.
+ */
+export function pageLevel(path: string): boolean {
+  return /^\/api\/(theme|palettes|wallpaper)(\/|\?|$)/.test(path)
+}
+
+/** A path on the page's own host as seen for host `h`: only /api/ paths move, except the page's own look. */
 export function apiPathFor(h: HostRef | null, path: string): string {
-  if (!h || !path.startsWith('/api/')) return path
+  if (!h || !path.startsWith('/api/') || pageLevel(path)) return path
   return hostBase(h) + path
 }
 

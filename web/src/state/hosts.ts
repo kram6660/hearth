@@ -8,6 +8,7 @@ import type { AppState } from './store'
 import { getState, setState, setUI, loadAll, loadLayout, reconnectEvents } from './store'
 import { activeHost, hostBase, saveHost, setActiveHost, type HostRef } from '../lib/host'
 import { loadSelfNet } from '../lib/selfnet'
+import { slideIn, slideOut } from '../lib/hostSlide'
 import { normalizeHomeApp } from '../lib/decl'
 import type { HomeApp, Layout } from '../lib/types'
 
@@ -32,7 +33,7 @@ let switchSeq = 0
  * board is being edited. Open menus, panels and settings close: they belong to
  * the host being left.
  */
-export async function switchHost(to: HostRef | null): Promise<boolean> {
+export async function switchHost(to: HostRef | null, dir: -1 | 0 | 1 = 0): Promise<boolean> {
   const from = activeHost()
   if (hostKey(from) === hostKey(to) && (from?.url ?? '') === (to?.url ?? '')) return false
   const s = getState()
@@ -41,17 +42,25 @@ export async function switchHost(to: HostRef | null): Promise<boolean> {
   if (s.boot === 'ready') cache.set(hostKey(from), hostDataOf(s))
   const layoutId = s.layout?.id
   setUI({ menu: null, preview: null, panel: null, settings: null, settingsReturn: null, libraryMenu: null, boardMenu: null, search: false, bell: false, bellHighlightId: null, focusKey: null })
+  // The old board stays until the new one is in hand (never an empty page in
+  // between): it slides out while a host never shown before is fetched.
+  const ready = cache.has(hostKey(to)) ? Promise.resolve() : prefetchHost(to, 4000, true)
+  await Promise.all([slideOut(dir), ready])
+  if (seq !== switchSeq) { void slideIn(0); return true }
   setActiveHost(to)
   saveHost(to)
   const hit = cache.get(hostKey(to))
-  setState({ ...(hit ?? { ...EMPTY, layout: null }), candidates: null, deleted: null, snapshots: null, layoutError: null, boot: 'ready', bootError: null })
+  // The page's look (theme) is the page's: the same layout, bar and colours for every host.
+  const cur = getState()
+  setState({ ...(hit ?? { ...EMPTY, layout: null }), theme: cur.theme, candidates: null, deleted: null, snapshots: null, layoutError: null, boot: 'ready', bootError: null })
+  void slideIn(dir)
   await loadSelfNet()
   if (seq !== switchSeq) return true
   reconnectEvents()
   await loadAll()
   if (seq !== switchSeq) return true
   const want = layoutId ?? getState().layout?.id
-  if (want && !getState().layout) await loadLayout(want)
+  if (want && getState().layout?.id !== want) await loadLayout(want)
   return true
 }
 
@@ -69,20 +78,20 @@ async function getJSON<T>(url: string, ms: number): Promise<T> {
  * Loads what a switch to `h` shows first, so the switch draws at once. Keeps
  * whatever the cache already holds when the host does not answer.
  */
-export async function prefetchHost(h: HostRef | null, ms = 6000): Promise<void> {
+export async function prefetchHost(h: HostRef | null, ms = 6000, forSwitch = false): Promise<void> {
   const key = hostKey(h)
-  if (key === hostKey(activeHost())) return
+  if (key === hostKey(activeHost()) && !forSwitch) return
   const base = hostBase(h)
   const layoutId = getState().layout?.id
   try {
     const [system, apps, theme, changes, layout] = await Promise.all([
       getJSON<AppState['system']>(`${base}/api/system/info`, ms),
       getJSON<HomeApp[]>(`${base}/api/ui/apps`, ms).then((a) => a.map(normalizeHomeApp)),
-      getJSON<AppState['theme']>(`${base}/api/theme`, ms),
+      Promise.resolve(getState().theme),
       getJSON<AppState['changes']>(`${base}/api/changes?limit=50`, ms),
       layoutId ? getJSON<Layout>(`${base}/api/layouts/${layoutId}`, ms) : Promise.resolve(null),
     ])
-    if (key === hostKey(activeHost())) return
+    if (key === hostKey(activeHost()) && !forSwitch) return
     const prev = cache.get(key)
     cache.set(key, { ...(prev ?? EMPTY), system, apps, theme, changes, layout: layout ?? prev?.layout ?? null })
   } catch { /* offline: the tab says so */ }

@@ -48,6 +48,7 @@ import type {
 } from './types'
 import { normalizeHomeApp } from './decl'
 import { apiPath } from './host'
+import { writeToPeers } from './peers'
 
 /** An error response from Hearth: {code, message, fix_hint} plus the HTTP status. */
 export class ApiError extends Error implements HerrError {
@@ -178,10 +179,19 @@ export const api = {
 
   theme: () => request<Theme>('GET', '/api/theme'),
   setTheme: (patch: ThemePatch, dryRun = false) =>
-    request<WriteResult<Theme>>('PUT', '/api/theme', dryRun ? { ...patch, dry_run: true } : patch),
+    request<WriteResult<Theme>>('PUT', '/api/theme', dryRun ? { ...patch, dry_run: true } : patch).then((r) => {
+      if (!dryRun) void writeToPeers('PUT', '/api/theme', patch)
+      return r
+    }),
   putPalette: (p: Palette, dryRun = false) =>
-    request<WriteResult<Palette>>('PUT', `/api/palettes/${enc(p.id)}`, dryRun ? { ...p, dry_run: true } : p),
-  deletePalette: (id: string) => request<WriteResult<Record<string, never>>>('DELETE', `/api/palettes/${enc(id)}`),
+    request<WriteResult<Palette>>('PUT', `/api/palettes/${enc(p.id)}`, dryRun ? { ...p, dry_run: true } : p).then((r) => {
+      if (!dryRun) void writeToPeers('PUT', `/api/palettes/${enc(p.id)}`, p)
+      return r
+    }),
+  deletePalette: (id: string) => request<WriteResult<Record<string, never>>>('DELETE', `/api/palettes/${enc(id)}`).then((r) => {
+    void writeToPeers('DELETE', `/api/palettes/${enc(id)}`)
+    return r
+  }),
 
   changes: (q: ChangeQuery = {}) =>
     request<Change[]>('GET', `/api/changes${query({ limit: q.limit, target: q.target })}`),

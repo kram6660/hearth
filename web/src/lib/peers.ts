@@ -59,3 +59,23 @@ export function statusOf(peers: Peer[]): Record<string, PeerStatus> {
   for (const p of peers) out[p.url] = p.online === undefined ? 'checking' : p.online ? 'online' : 'offline'
   return out
 }
+
+/**
+ * Fork: the look is the same on every host. A change of theme or palette made
+ * on this page is written to the other hosts too (through this host's
+ * gateway, best effort: an offline host keeps its old look until it is
+ * changed again), so a page opened at any host looks the same.
+ */
+export async function writeToPeers(method: 'PUT' | 'DELETE', path: string, body?: unknown): Promise<void> {
+  const { peers, self } = await loadPeers()
+  await Promise.all(peers.map(async (p, i) => {
+    if (i === self || p.online === false) return
+    try {
+      await fetch(`/h/${encodeURIComponent(p.name)}${path}`, {
+        method,
+        headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+    } catch { /* that host keeps its look */ }
+  }))
+}

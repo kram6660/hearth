@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { hostTabs, loadPeers, statusOf, type Peer } from '../lib/peers'
 import { activeHost, onHostChange, type HostRef } from '../lib/host'
 import { prefetchHost, switchHost } from '../state/hosts'
+import { slideDir } from '../lib/hostSlide'
 import { useStore } from '../state/store'
 
 // Fork: one tab per Hearth host (lib/peers.ts), as a Qyin glass tabs control
@@ -48,7 +49,7 @@ export function HostTabs({ fallback }: { fallback: string }) {
           disabled={t.disabled || (editing && !t.current)}
           data-status={t.status}
           title={t.disabled ? `${t.name} 离线` : editing && !t.current ? '先退出编辑' : t.name}
-          onClick={() => { if (!t.current && !t.disabled && !editing) void switchHost(refOf(peers.peers[i], i)) }}
+          onClick={() => { if (!t.current && !t.disabled && !editing) void switchHost(refOf(peers.peers[i], i), slideDir(tabs.findIndex((x) => x.current), i)) }}
         >
           <i className="ht-dot" aria-hidden="true" />
           <span data-qg-text="">{t.name}</span>
