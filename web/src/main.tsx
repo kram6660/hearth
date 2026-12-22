@@ -28,8 +28,23 @@ function syncGlass(): void {
   }
 }
 
+// macOS-like hover light: the tile under the pointer gets --mx / --my.
+function trackGlassLight(): void {
+  let last: HTMLElement | null = null
+  document.addEventListener('pointermove', (e) => {
+    const t = (e.target as Element | null)?.closest?.('.t') as HTMLElement | null
+    if (last && last !== t) { last.style.removeProperty('--mx'); last.style.removeProperty('--my') }
+    last = t
+    if (!t) return
+    const r = t.getBoundingClientRect()
+    t.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    t.style.setProperty('--my', `${e.clientY - r.top}px`)
+  }, { passive: true })
+}
+
 async function main(): Promise<void> {
   syncGlass()
+  trackGlassLight()
   if (import.meta.env.VITE_MOCK === '1') {
     // Dev only: the whole branch (and the mock, with its test vectors) is
     // removed from production builds.

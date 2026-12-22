@@ -131,7 +131,12 @@ func (s *UIService) KitCSS(ctx context.Context, mode uikit.Mode, phone bool) (st
 	var root strings.Builder
 	root.WriteString(":root{color-scheme:" + scheme + ";")
 	for _, k := range names {
-		root.WriteString("--" + k + ":" + tokens[k] + ";")
+		v := tokens[k]
+		// Fork: inner panels let the glass tile show through.
+		if k == "card-2" || k == "track" {
+			v = "color-mix(in srgb," + v + " 38%,transparent)"
+		}
+		root.WriteString("--" + k + ":" + v + ";")
 	}
 	root.WriteString("--font:" + widgetFont + ";")
 	if phone {
