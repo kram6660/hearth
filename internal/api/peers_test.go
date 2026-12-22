@@ -10,7 +10,7 @@ import (
 
 func TestParsePeers(t *testing.T) {
 	got := ParsePeers(" N3150 = http://10.126.126.123:7700 ,N100=http://10.126.126.7:7700/x, bad, =http://a/, x=ftp://b/, N3150b=http://10.126.126.123:7700/")
-	want := []Peer{{"N3150", "http://10.126.126.123:7700/"}, {"N100", "http://10.126.126.7:7700/"}}
+	want := []Peer{{Name: "N3150", URL: "http://10.126.126.123:7700/"}, {Name: "N100", URL: "http://10.126.126.7:7700/"}}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Fatalf("got %v want %v", got, want)
 	}

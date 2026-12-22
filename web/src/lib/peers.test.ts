@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { forAll, gen, type Rng } from './prop'
-import { hostTabs, tabTarget, type Peer, type PeerStatus } from './peers'
+import { hostTabs, statusOf, tabTarget, type Peer, type PeerStatus } from './peers'
 
 const HOSTS = ['http://10.126.126.123:7700/', 'http://10.126.126.7:7700/', 'http://10.126.126.5:7700/', 'http://192.168.1.123:7700/']
 const peersGen = (r: Rng): Peer[] => {
@@ -34,5 +34,12 @@ test('tabTarget: same path, query and hash on the other host', () => {
     const u = new URL(tabTarget(host, { pathname: path, search, hash }))
     assert.equal(u.origin, new URL(host).origin)
     assert.equal(u.pathname + u.search + u.hash, path + search + hash)
+  })
+})
+
+test('statusOf: online, offline, or checking when the server said nothing', () => {
+  forAll('status', (r) => peersGen(r).map((p) => ({ ...p, online: gen.pick([true, false, undefined] as const)(r) })), (peers) => {
+    const s = statusOf(peers)
+    for (const p of peers) assert.equal(s[p.url], p.online === undefined ? 'checking' : p.online ? 'online' : 'offline')
   })
 })

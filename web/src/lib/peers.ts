@@ -2,7 +2,7 @@
 // HEARTH_PEERS on every host). A tab opens that host's own page; a host that
 // does not answer is shown offline and cannot be opened.
 
-export interface Peer { name: string; url: string }
+export interface Peer { name: string; url: string; online?: boolean }
 export type PeerStatus = 'online' | 'offline' | 'checking'
 export interface HostTab { name: string; url: string; current: boolean; disabled: boolean; status: PeerStatus }
 
@@ -48,16 +48,12 @@ export async function loadPeers(): Promise<{ peers: Peer[]; self: number }> {
   }
 }
 
-/** Whether a host answers. Opaque (no-cors): any answer at all counts. */
-export async function probe(url: string, ms = 4000): Promise<PeerStatus> {
-  const ctl = new AbortController()
-  const t = setTimeout(() => ctl.abort(), ms)
-  try {
-    await fetch(new URL('healthz', url).href, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
-    return 'online'
-  } catch {
-    return 'offline'
-  } finally {
-    clearTimeout(t)
-  }
+/**
+ * Each host's state as the server saw it (it asks the others itself: the
+ * page's CSP keeps the browser to its own origin).
+ */
+export function statusOf(peers: Peer[]): Record<string, PeerStatus> {
+  const out: Record<string, PeerStatus> = {}
+  for (const p of peers) out[p.url] = p.online === undefined ? 'checking' : p.online ? 'online' : 'offline'
+  return out
 }

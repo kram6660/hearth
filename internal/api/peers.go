@@ -8,18 +8,24 @@ package api
 // of this machine's addresses, -1 when none is.
 
 import (
+	"context"
 	"encoding/json"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"strings"
+	"sync"
+	"time"
 )
 
 // Peer is one Hearth host.
 type Peer struct {
 	Name string `json:"name"`
 	URL  string `json:"url"`
+	// Online says whether the host answered /healthz from this one just now
+	// (the page's own CSP keeps the browser from asking other hosts itself).
+	Online bool `json:"online"`
 }
 
 // ParsePeers reads HEARTH_PEERS. Entries without a name or an http(s) URL
@@ -81,9 +87,39 @@ func localIPs() []net.IP {
 	return out
 }
 
+var peerClient = &http.Client{Timeout: 3 * time.Second}
+
+// probePeers asks every peer but self for /healthz at once.
+func probePeers(ctx context.Context, list []Peer, self int) {
+	var wg sync.WaitGroup
+	for i := range list {
+		if i == self {
+			list[i].Online = true
+			continue
+		}
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			req, err := http.NewRequestWithContext(ctx, http.MethodGet, list[i].URL+"healthz", nil)
+			if err != nil {
+				return
+			}
+			resp, err := peerClient.Do(req)
+			if err != nil {
+				return
+			}
+			resp.Body.Close()
+			list[i].Online = resp.StatusCode < 500
+		}(i)
+	}
+	wg.Wait()
+}
+
 func (h *handler) peers(w http.ResponseWriter, r *http.Request) {
 	list := ParsePeers(os.Getenv("HEARTH_PEERS"))
+	self := SelfIndex(list, localIPs())
+	probePeers(r.Context(), list, self)
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	_ = json.NewEncoder(w).Encode(map[string]any{"peers": list, "self": SelfIndex(list, localIPs())})
+	_ = json.NewEncoder(w).Encode(map[string]any{"peers": list, "self": self})
 }
