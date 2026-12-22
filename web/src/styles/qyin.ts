@@ -58,6 +58,16 @@ function loadReadable(src: string, cors: boolean): Promise<HTMLImageElement | nu
   })
 }
 
+function loadVisible(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((done) => {
+    const img = new Image()
+    const t = setTimeout(() => done(null), 8000)
+    img.onload = () => { clearTimeout(t); done(img.naturalWidth ? img : null) }
+    img.onerror = () => { clearTimeout(t); done(null) }
+    img.src = src
+  })
+}
+
 // The wallpaper: the server's browser-side source first (the same random API
 // the Homepage dashboard uses, see /api/wallpaper/source), else /api/wallpaper.
 async function ensureWall(): Promise<HTMLImageElement> {
@@ -67,8 +77,13 @@ async function ensureWall(): Promise<HTMLImageElement> {
     const r = await fetch('/api/wallpaper/source', { cache: 'no-store' })
     const url = r.ok ? ((await r.json()) as { url?: string }).url : ''
     if (url) {
-      img = await loadReadable(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), true)
-      if (!img) console.warn('wallpaper source not readable (CORS); using /api/wallpaper')
+      const fresh = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now()
+      img = await loadReadable(fresh, true)
+      // No CORS (the Homepage-style random APIs): still show it, as Homepage
+      // does. The engine cannot read its pixels, so the glass falls back to
+      // the browser's own live backdrop blur instead of WebGL refraction.
+      if (!img) img = await loadVisible(fresh)
+      if (!img) console.warn('wallpaper source failed; using /api/wallpaper')
     }
   } catch { /* no source */ }
   if (!img) img = await loadReadable('/api/wallpaper', false) ?? new Image()
