@@ -12,10 +12,24 @@ import './styles/v1.css'
 import { App } from './app/App'
 import { syncDevice } from './app/device'
 import './styles/safe-area.css'
+import './styles/glass.css'
 import { installTheme } from './design/theme'
 import { getState, subscribe } from './state/store'
 
+// Fork addition: wallpaper + glass look, on unless turned off with ?glass=0.
+function syncGlass(): void {
+  try {
+    const q = new URLSearchParams(location.search).get('glass')
+    if (q === '0' || q === '1') localStorage.setItem('hearth-glass', q)
+    if (localStorage.getItem('hearth-glass') === '0') delete document.documentElement.dataset.glass
+    else document.documentElement.dataset.glass = ''
+  } catch {
+    document.documentElement.dataset.glass = ''
+  }
+}
+
 async function main(): Promise<void> {
+  syncGlass()
   if (import.meta.env.VITE_MOCK === '1') {
     // Dev only: the whole branch (and the mock, with its test vectors) is
     // removed from production builds.

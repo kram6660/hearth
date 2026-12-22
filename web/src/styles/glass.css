@@ -1,0 +1,65 @@
+/*
+ * Fork addition: wallpaper + frosted glass (Genkan-like look).
+ * The wallpaper comes from GET /api/wallpaper (a file in the data dir, or
+ * Bing's image of the day). If it 404s the url() simply draws nothing and the
+ * canvas colour shows, so the page looks like stock Hearth.
+ * Turn the whole layer off with ?glass=0 once (remembered in localStorage),
+ * see main.tsx; that removes data-glass from <html>.
+ */
+:root[data-glass] { --glass-blur: 22px; }
+:root[data-glass] { background: var(--canvas); }
+:root[data-glass] body { background: transparent; }
+:root[data-glass] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: var(--canvas) url(/api/wallpaper) center / cover no-repeat;
+  transform: scale(1.04); /* hides the blurred edge when the layer below is blurred */
+}
+/* A tint over the picture keeps text readable: light veil by day, dark at night. */
+:root[data-glass] body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--canvas) 55%, transparent) 0, transparent 140px),
+    color-mix(in srgb, var(--canvas) 18%, transparent);
+}
+:root[data-glass][data-mode=dark] body::after,
+:root[data-glass][data-mode=night] body::after {
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .45) 0, transparent 160px), /* allow-color: shade over the wallpaper */
+    rgb(0 0 0 / .32); /* allow-color */
+}
+:root[data-glass] .app { background: transparent; }
+
+/* Tiles: frosted glass whatever card style the theme picks. */
+:root[data-glass] .t {
+  background: color-mix(in srgb, var(--card) 58%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  border: 1px solid color-mix(in srgb, #fff 38%, transparent); /* allow-color: glass rim */
+  box-shadow: 0 8px 28px rgb(0 0 0 / .14), inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent); /* allow-color */
+}
+:root[data-glass][data-mode=dark] .t,
+:root[data-glass][data-mode=night] .t {
+  background: color-mix(in srgb, var(--card) 52%, transparent);
+  border-color: rgb(255 255 255 / .12); /* allow-color */
+  box-shadow: 0 10px 32px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .08); /* allow-color */
+}
+:root[data-glass] .t:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgb(0 0 0 / .2), inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent); } /* allow-color */
+
+/* Icon labels sit on glass now: a touch stronger. */
+:root[data-glass] .icon .lbl { color: var(--t1); font-weight: 500; }
+
+/* Top bar: brand and buttons float on the wallpaper, the search is a glass capsule. */
+:root[data-glass] .search {
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  border-color: color-mix(in srgb, #fff 35%, transparent); /* allow-color */
+}
+:root[data-glass] .brand { text-shadow: 0 1px 8px color-mix(in srgb, var(--canvas) 80%, transparent); }
+:root[data-glass] .ib:hover { background: color-mix(in srgb, var(--card) 55%, transparent); }
+
+/* Phones and old tablets: less blur keeps scrolling smooth. */
+:root[data-glass][data-device=phone] { --glass-blur: 14px; }
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-glass] .t, :root[data-glass] .search { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

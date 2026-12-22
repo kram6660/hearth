@@ -56,6 +56,7 @@ func NewHandlerWith(svc *service.Services, logger *slog.Logger, opts Options) ht
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", h.healthz)
 	mux.HandleFunc("GET /api/version", h.version)
+	mux.HandleFunc("GET /api/wallpaper", h.wallpaper)
 	mux.HandleFunc("GET /api/apps", h.listApps)
 	mux.HandleFunc("POST /api/apps", h.publish)
 	mux.HandleFunc("GET /api/apps/{id}", h.getApp)
