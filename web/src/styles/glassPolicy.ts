@@ -78,7 +78,7 @@ export function optionsFor(role: Role, t: GlassTune): Options {
       material: t.material + 0.5 * t.panelFrost, frost: t.frost + 0.6 * t.panelFrost,
       opacity: t.opacity + 0.3 * t.panelFrost, clarity: t.clarity - 0.3 * t.panelFrost,
     }; break
-    case 'chip': o = { ...control('chip'), appearance: 'interaction', reflection: 'soft', isolatePress: true, contentMotion: cm('follow') }; break
+    case 'chip': o = { ...control('chip'), appearance: 'interaction', reflection: 'soft', isolatePress: true, wrapText: true, contentMotion: cm('follow') }; break
     case 'tabs': o = { ...control('tabs'), tabMode: 'smooth', tabMask: true, tabAccent: true, reselect: false }; break
     case 'switch': o = control('switch'); break
     case 'slider': o = control('slider'); break
