@@ -1,0 +1,39 @@
+name: quick-build
+# Fork: fast iteration build. Every push to glass builds linux/amd64 and
+# replaces the assets of the rolling pre-release "glass-latest". No tests.
+on:
+  push:
+    branches: [glass]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: quick-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: web
+        run: cd web && npm ci --no-audit --no-fund && npx vite build
+      - name: go
+        run: |
+          V="glass-$(git rev-parse --short HEAD)"
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/jcstrong/hearth/internal/version.Version=$V -X github.com/jcstrong/hearth/internal/version.Commit=$(git rev-parse --short HEAD)" -o hearth-linux-amd64 ./cmd/hearth
+          sha256sum hearth-linux-amd64 > hearth-linux-amd64.sha256
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view glass-latest >/dev/null 2>&1 || gh release create glass-latest --prerelease --title glass-latest --notes "rolling build of the glass branch" --target glass
+          gh release upload glass-latest hearth-linux-amd64 hearth-linux-amd64.sha256 --clobber
