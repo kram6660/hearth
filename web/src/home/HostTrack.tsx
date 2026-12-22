@@ -7,7 +7,7 @@ import { Board } from './Board'
 import { trackPlan } from './hostTrackPlan'
 
 // Fork: every host's board is on the page at once, stacked, the way the panes
-// of a tab control are; the ones not shown are clipped away (clip-path), not
+// of a tab control are; the ones not shown are transparent, not clipped or
 // moved off screen, so their widgets load and their glass stays rendered. A
 // tab slides the new pane in from its side and the old one out to the other;
 // nothing on either board is built again. The board of the host shown reads the store; the others read
@@ -47,7 +47,7 @@ export function HostTrack({ metrics, lead }: { metrics: BoardMetrics; lead: numb
     if (!incoming || dir === 0 || typeof incoming.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const opts: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: 'cubic-bezier(.22,.8,.24,1)' }
     incoming.animate([{ transform: `translate3d(${dir * 100}%,0,0)` }, { transform: 'translate3d(0,0,0)' }], opts)
-    outgoing?.animate([{ transform: 'translate3d(0,0,0)', clipPath: 'none' }, { transform: `translate3d(${-dir * 100}%,0,0)`, clipPath: 'none' }], opts)
+    outgoing?.animate([{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${-dir * 100}%,0,0)`, opacity: 1 }], opts)
   }, [curKey, curIndex, plan])
   if (!plan) return <Board metrics={metrics} lead={lead} />
   return (

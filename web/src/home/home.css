@@ -244,12 +244,13 @@ html:has(.home[data-flow=horizontal]) { overscroll-behavior-y: none; }
 .empty .acts .btn{margin-top:0}
 
 /* Fork: every host's board on one track (HostTrack.tsx). The shown pane is in
-   the flow; the others lie over it, clipped away entirely, so their frames load
-   and their glass keeps rendering. A switch slides the panes with transform
+   the flow; the others lie over it, fully transparent (not clipped or moved off
+   screen: either would count as unseen, and their frames and glass would wait),
+   so their frames load and their glass keeps rendering. A switch slides the panes with transform
    only (no opacity: a fading parent would cut the glass off from the wallpaper
    behind it). */
 .host-track { position: relative; overflow-x: clip; }
 .home[data-flow=horizontal] .host-track { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .home[data-flow=horizontal] .host-pane[data-current] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.host-pane:not([data-current]) { position: absolute; inset: 0 0 auto 0; pointer-events: none; clip-path: inset(0 0 0 100%); }
+.host-pane:not([data-current]) { position: absolute; inset: 0 0 auto 0; pointer-events: none; opacity: 0; }
 .home[data-flow=horizontal] .host-pane:not([data-current]) { bottom: 0; display: flex; flex-direction: column; }
