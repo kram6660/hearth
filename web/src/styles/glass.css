@@ -150,6 +150,12 @@
 :root[data-glass] .qg-host.tb::before, :root[data-glass] .qg-host.tb::after { content: none !important; }
 :root[data-glass] .board .t.qg-host:hover, :root[data-glass] .board .t.qg-host:active { transform: none; }
 :root[data-glass] .qg-host .qg-lens { --qg-radius: inherit; }
+/* Content rides on the glass (the engine sets --qg-content-x/y while pressed). */
+:root[data-glass] .t.qg-surface > :is(.logo, .lbl, .wf, .wgt-body) { translate: var(--qg-content-x, 0px) var(--qg-content-y, 0px); }
+/* Crystal glass is clear: lift ink off the picture behind it. */
+:root[data-glass].qg-on .t.qg-surface { text-shadow: 0 0 1px rgb(0 0 0 / .7), 0 1px 3px rgb(0 0 0 / .6), 0 0 16px rgb(0 0 0 / .45); /* allow-color */
+  --t1: #fff; --t2: rgb(255 255 255 / .9); --t3: rgb(255 255 255 / .78); } /* allow-color */
+:root[data-glass].qg-on .t.wgt.qg-surface :is(.card, .kv, .st-card) { background: rgb(8 10 16 / .18); } /* allow-color */
 /* Panels and menus float over tiles, but the lens only sees the wallpaper:
    a dark veil between lens and content keeps them readable. */
 :root[data-glass] .qg-host:is(.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .srch, .pvx-more-menu)::after {

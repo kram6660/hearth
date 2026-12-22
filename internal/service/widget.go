@@ -137,7 +137,7 @@ func (s *UIService) KitCSS(ctx context.Context, mode uikit.Mode, phone bool) (st
 			v = "color-mix(in srgb," + v + " 38%,transparent)"
 			if mode.Dark() {
 				if k == "card-2" {
-					v = "rgba(255,255,255,.065)"
+					v = "rgba(8,10,16,.22)"
 				} else {
 					v = "rgba(255,255,255,.12)"
 				}
@@ -145,6 +145,17 @@ func (s *UIService) KitCSS(ctx context.Context, mode uikit.Mode, phone bool) (st
 		}
 		if k == "t3" {
 			v = "color-mix(in srgb," + v + " 45%," + tokens["t2"] + ")"
+		}
+		// Fork: tiles are clear crystal glass in dark mode; ink must hold over any picture.
+		if mode.Dark() {
+			switch k {
+			case "t1":
+				v = "#fff"
+			case "t2":
+				v = "rgba(255,255,255,.9)"
+			case "t3":
+				v = "rgba(255,255,255,.76)"
+			}
 		}
 		root.WriteString("--" + k + ":" + v + ";")
 	}
@@ -156,6 +167,9 @@ func (s *UIService) KitCSS(ctx context.Context, mode uikit.Mode, phone bool) (st
 	}
 
 	lines := []string{"/* Hearth widget kit v1 */", root.String()}
+	if mode.Dark() {
+		lines = append(lines, "body{text-shadow:0 0 1px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35)}")
+	}
 	lines = append(lines, kitBaseLines...)
 	if phone {
 		lines = append(lines, kitSizePhoneLines...)

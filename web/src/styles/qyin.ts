@@ -12,20 +12,26 @@ interface Qyin {
 }
 declare global { interface Window { QyinGlass?: Qyin } }
 
-// Material presets, after the studio's own scene values.
-const READ = { material: 1, opacity: 1, clarity: 0.72, thickness: 0.9, shine: 1, reflection: 'soft', interactive: false, readZone: [0.02, 0.02, 0.98, 0.98] }
-const CLEAR = { material: 0.12, opacity: 0.9, thickness: 1, shine: 1.1, reflection: 'soft', interactive: true }
-const FLOAT = { material: 0.46, opacity: 0.52, clarity: 0.8, thickness: 0.62, shine: 1.17, reflection: 'soft', interactive: false }
-const PANEL = { material: 0.9, opacity: 0.94, clarity: 0.85, thickness: 0.7, shine: 1, reflection: 'soft', interactive: false }
-const CHIP = { appearance: 'interaction', material: 0.08, reflection: 'soft', isolatePress: true }
+// 纯净水晶 (GlassStudio's "Pure Crystal" look) everywhere, with the studio's
+// motion: press squash and stretch, content that follows the glass, pointer
+// glint, and the 轻盈 feel.
+const CRYSTAL = { material: 0, opacity: 0.38, clarity: 0.94, reflection: 'subtle', frost: 0 }
+const LIGHT_FEEL = { elasticity: 1.12, stretch: 0.92, follow: 1.14, damping: 0.93, release: 0.84 }
+const MOTION = { ...LIGHT_FEEL, glint: true, ambient: true, appearance: 'persistent' }
+const ICON = { ...CRYSTAL, ...MOTION, interactive: true, contentMotion: 'follow', thickness: 1.1, shine: 1.15 }
+const CARD = { ...CRYSTAL, ...MOTION, interactive: true, contentMotion: 'subtle', thickness: 0.9 }
+const BAR = { ...CRYSTAL, ...MOTION, interactive: false, thickness: 0.62, shine: 1.17 }
+const PANEL = { ...CRYSTAL, ...MOTION, interactive: false, thickness: 0.7 }
+const CHIP = { ...CRYSTAL, ...LIGHT_FEEL, appearance: 'interaction', material: 0.08, reflection: 'soft', isolatePress: true, contentMotion: 'follow' }
 
 const RULES: Array<[string, 'surface' | 'button', Record<string, unknown>]> = [
-  ['.board .t.wgt', 'surface', READ],
-  ['.board .t.icon, .board .t.fb', 'surface', CLEAR],
-  ['.top .tb', 'surface', FLOAT],
+  ['.board .t.wgt', 'surface', CARD],
+  ['.board .t.icon, .board .t.fb', 'surface', ICON],
+  ['.top .tb', 'surface', BAR],
   ['.top .tb > button, .top .tb > a', 'button', CHIP],
   ['.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu', 'surface', PANEL],
-  ['.toast', 'surface', FLOAT],
+  ['.st-nav, .sizes > button', 'button', CHIP],
+  ['.toast', 'surface', BAR],
 ]
 
 let wall: HTMLImageElement | null = null
