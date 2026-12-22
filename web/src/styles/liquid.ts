@@ -31,6 +31,30 @@ function ensureDefs(): SVGDefsElement {
   return defs
 }
 
+// Lateral shift across the bezel, normalised to 0..1, from a physical model
+// (after meapri/liquid-glass-web): the rim is a convex quarter-ellipse
+// h(t) = sqrt(1 - (1 - t)^2) over the band, a straight-down view ray is
+// refracted into glass of index 1.5, and the shift is how far it walks
+// sideways through the glass's thickness at that point.
+const SHIFT: number[] = (() => {
+  const n = 128
+  const eta = 1 / 1.5
+  const out: number[] = []
+  let max = 0
+  for (let k = 0; k < n; k++) {
+    const t = Math.max(1e-3, k / (n - 1))
+    const u = 1 - t
+    const h = Math.sqrt(1 - u * u) // glass height at this point (0..1)
+    const slope = u / Math.max(1e-3, Math.sqrt(1 - u * u)) // dh/dt
+    const th = Math.atan(slope) // surface tilt
+    const thr = Math.asin(Math.sin(th) * eta) // refracted angle against the normal
+    const shift = Math.tan(th - thr) * h
+    out.push(shift)
+    max = Math.max(max, shift)
+  }
+  return out.map((v) => v / (max || 1))
+})()
+
 // Displacement map for a w x h rounded rect of radius r with a bezel of b px.
 function mapURL(w: number, h: number, r: number, b: number): string {
   const c = document.createElement('canvas')
@@ -69,10 +93,7 @@ function mapURL(w: number, h: number, r: number, b: number): string {
       const depth = -sdf
       let m = 0
       if (depth < b && depth > -1) {
-        const t = Math.max(0, depth) / b // 0 at the rim, 1 where the flat top starts
-        // Slope of a circular (convex) profile: steep at the rim, flat inside.
-        const u = 1 - t
-        m = u * u * (3 - 2 * u) // smoothstep, strongest at the rim
+        m = SHIFT[Math.min(SHIFT.length - 1, Math.max(0, Math.round((Math.max(0, depth) / b) * (SHIFT.length - 1))))]
       }
       const i = (y * w + x) * 4
       // Sample inward (never outside the tile, where the backdrop is empty).

@@ -135,6 +135,13 @@ func (s *UIService) KitCSS(ctx context.Context, mode uikit.Mode, phone bool) (st
 		// Fork: inner panels let the glass tile show through.
 		if k == "card-2" || k == "track" {
 			v = "color-mix(in srgb," + v + " 38%,transparent)"
+			if mode.Dark() {
+				if k == "card-2" {
+					v = "rgba(255,255,255,.065)"
+				} else {
+					v = "rgba(255,255,255,.12)"
+				}
+			}
 		}
 		if k == "t3" {
 			v = "color-mix(in srgb," + v + " 45%," + tokens["t2"] + ")"

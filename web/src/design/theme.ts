@@ -10,6 +10,8 @@ import type { Mode, Theme, TokenSet } from '../lib/types'
  * only; night is never reached that way, it has to be chosen.
  */
 export function resolveMode(mode: Theme['params']['mode'], prefersDark: boolean): Mode {
+  // Fork: the liquid glass look is a dark material over the wallpaper.
+  if (typeof document !== 'undefined' && document.documentElement.dataset.glass !== undefined) return mode === 'night' ? 'night' : 'dark'
   if (mode === 'light' || mode === 'dark' || mode === 'night') return mode
   return prefersDark ? 'dark' : 'light'
 }

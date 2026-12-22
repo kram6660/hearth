@@ -29,6 +29,31 @@ function syncGlass(): void {
   }
 }
 
+// A clock in the middle of the top bar (liquid look only).
+function installClock(): void {
+  const el = document.createElement('div')
+  el.className = 'lg-clock'
+  el.setAttribute('aria-hidden', 'true')
+  const tick = (): void => {
+    const d = new Date()
+    const t = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
+    const day = d.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' })
+    el.innerHTML = `<b>${t}</b><span>${day}</span>`
+  }
+  tick()
+  setInterval(tick, 15000)
+  const place = (): void => {
+    const top = document.querySelector('.top')
+    if (top && el.parentElement !== top) {
+      const brand = top.querySelector('.brand')
+      if (brand && brand.nextSibling) top.insertBefore(el, brand.nextSibling)
+      else top.appendChild(el)
+    }
+  }
+  new MutationObserver(place).observe(document.body, { childList: true, subtree: true })
+  place()
+}
+
 // macOS-like hover light: the tile under the pointer gets --mx / --my.
 function trackGlassLight(): void {
   let last: HTMLElement | null = null
@@ -47,8 +72,9 @@ async function main(): Promise<void> {
   syncGlass()
   trackGlassLight()
   if (document.documentElement.dataset.glass !== undefined) {
-    if (document.body) installLiquid()
-    else document.addEventListener('DOMContentLoaded', installLiquid, { once: true })
+    const go = (): void => { installLiquid(); installClock() }
+    if (document.body) go()
+    else document.addEventListener('DOMContentLoaded', go, { once: true })
   }
   if (import.meta.env.VITE_MOCK === '1') {
     // Dev only: the whole branch (and the mock, with its test vectors) is
