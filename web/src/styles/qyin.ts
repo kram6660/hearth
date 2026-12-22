@@ -1,48 +1,37 @@
-import { getTune, onTune, type GlassTune } from './glassTune'
+import { boxKey, chooseWall, holdsFocus, movedHosts, optionsFor, selectedIndex, type Role } from './glassPolicy'
+import { getTune, onTune } from './glassTune'
 
 // Fork: liquid glass from Qyin Liquid Glass 3.0 (MIT, vendor/), the engine of
 // 青音玻璃工作台 (GlassStudio). It renders each surface in WebGL from a known
 // backdrop (the wallpaper <img>), so it needs no backdrop-filter, no secure
-// context, and ignores OS "reduce transparency" switches.
-interface Handle { destroy(): void; update(o: Record<string, unknown>): void }
+// context, and ignores OS "reduce transparency" switches. Every component
+// type GlassStudio demonstrates is used where Hearth has its counterpart:
+// surfaces (tiles, bars, panels), buttons (top bar, settings nav), tabs
+// (segmented controls), switches and sliders (React-owned, via mountGlass).
+interface Handle { destroy(): void; update(o: Record<string, unknown>): void; refresh?(): void; sync?(): void }
+type Kind = 'surface' | 'button' | 'tabs' | 'switch' | 'slider'
 interface Qyin {
   configure(o: Record<string, unknown>): void
   surface(el: Element, o?: Record<string, unknown>): Handle
   button(el: Element, o?: Record<string, unknown>): Handle
+  tabs(el: Element, o?: Record<string, unknown>): Handle
+  switch(el: Element, o?: Record<string, unknown>): Handle
+  slider(el: Element, o?: Record<string, unknown>): Handle
   get(el: Element): Handle | undefined
   refresh(): void
+  holdsFocus?: (el: Element) => boolean
 }
 declare global { interface Window { QyinGlass?: Qyin } }
 
-// Every option comes from the tuning in 设置 › 液态玻璃 (styles/glassTune.ts,
-// GlassStudio's fields; default 轻磨砂 + 轻盈). Roles only scale it: icons a
-// touch thicker and brighter, the top bar thinner, menus and dialogs frostier.
-type Role = 'card' | 'icon' | 'bar' | 'chip' | 'panel'
-function optionsFor(role: Role, t: GlassTune): Record<string, unknown> {
-  const look = { material: t.material, opacity: t.opacity, clarity: t.clarity, reflection: t.reflection, frost: t.frost, refraction: t.refraction }
-  const feel = { elasticity: t.elasticity, stretch: t.stretch, follow: t.follow, damping: t.damping, release: t.release }
-  const motion = { ...feel, glint: t.glint, ambient: t.ambient, appearance: 'persistent' }
-  const cm = (auto: string): string => (t.contentMotion === 'auto' ? auto : t.contentMotion)
-  switch (role) {
-    case 'icon': return { ...look, ...motion, interactive: true, contentMotion: cm('follow'), thickness: 1.1 * t.thickness, shine: 1.15 * t.shine }
-    case 'card': return { ...look, ...motion, interactive: true, contentMotion: cm('subtle'), thickness: 0.9 * t.thickness, shine: t.shine }
-    case 'bar': return { ...look, ...motion, interactive: false, thickness: 0.62 * t.thickness, shine: 1.17 * t.shine }
-    case 'panel': return {
-      ...look, ...motion, interactive: false, thickness: 0.7 * t.thickness, shine: t.shine,
-      material: Math.min(1, t.material + 0.5 * t.panelFrost), frost: Math.min(2, t.frost + 0.6 * t.panelFrost),
-      opacity: Math.min(2, t.opacity + 0.3 * t.panelFrost), clarity: Math.max(0, t.clarity - 0.3 * t.panelFrost),
-    }
-    case 'chip': return { ...look, ...feel, appearance: 'interaction', material: 0.08, reflection: 'soft', isolatePress: true, contentMotion: cm('follow'), shine: t.shine, thickness: t.thickness }
-  }
-}
-
-const RULES: Array<[string, 'surface' | 'button', Role]> = [
+const TAB_ITEMS = ':scope > button'
+const RULES: Array<[string, Kind, Role]> = [
   ['.board .t.wgt', 'surface', 'card'],
   ['.board .t.icon, .board .t.fb', 'surface', 'icon'],
   ['.top .tb', 'surface', 'bar'],
   ['.top .tb > button, .top .tb > a', 'button', 'chip'],
   ['.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu', 'surface', 'panel'],
-  ['.st-nav, .sizes > button', 'button', 'chip'],
+  ['.st-nav, .sizes > button, .gl-chip, .gl-reset', 'button', 'chip'],
+  ['.pn-seg, .pk-seg, .snv-tabs, .gl-seg', 'tabs', 'tabs'],
   ['.toast', 'surface', 'bar'],
 ]
 
@@ -78,25 +67,27 @@ function loadVisible(src: string): Promise<HTMLImageElement | null> {
   })
 }
 
-// The wallpaper: the server's browser-side source first (the same random API
-// the Homepage dashboard uses, see /api/wallpaper/source), else /api/wallpaper.
+// The wallpaper: the server's browser-side source (the same random API the
+// Homepage dashboard uses, see /api/wallpaper/source), else /api/wallpaper.
+// A source without CORS is still shown, as Homepage does; the engine cannot
+// read its pixels, so the glass falls back to the browser's live backdrop blur.
 async function ensureWall(): Promise<HTMLImageElement> {
   if (wall?.isConnected) return wall
   let img: HTMLImageElement | null = null
+  let url = ''
   try {
     const r = await fetch('/api/wallpaper/source', { cache: 'no-store' })
-    const url = r.ok ? ((await r.json()) as { url?: string }).url : ''
-    if (url) {
-      const fresh = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now()
-      img = await loadReadable(fresh, true)
-      // No CORS (the Homepage-style random APIs): still show it, as Homepage
-      // does. The engine cannot read its pixels, so the glass falls back to
-      // the browser's own live backdrop blur instead of WebGL refraction.
-      if (!img) img = await loadVisible(fresh)
-      if (!img) console.warn('wallpaper source failed; using /api/wallpaper')
-    }
+    url = r.ok ? (((await r.json()) as { url?: string }).url ?? '') : ''
   } catch { /* no source */ }
-  if (!img) img = await loadReadable('/api/wallpaper', false) ?? new Image()
+  if (url) {
+    const fresh = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now()
+    const readable = await loadReadable(fresh, true)
+    const visible = readable ? null : await loadVisible(fresh)
+    const choice = chooseWall(true, !!readable, !!visible)
+    img = choice === 'source-readable' ? readable : choice === 'source-visible' ? visible : null
+    if (!img) console.warn('wallpaper source failed; using /api/wallpaper')
+  }
+  if (!img) img = (await loadReadable('/api/wallpaper', false)) ?? new Image()
   wall = img
   wall.className = 'qg-wall'
   wall.alt = ''
@@ -107,29 +98,86 @@ async function ensureWall(): Promise<HTMLImageElement> {
   return wall
 }
 
+const FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, select, [contenteditable]:not([contenteditable=false])'
+
+/** The DOM reading of glassPolicy.holdsFocus. */
+function domHoldsFocus(el: Element): boolean {
+  const a = document.activeElement
+  const inside = !!a && a !== el && el.contains(a)
+  return holdsFocus({ host: a === el, field: inside && !!a?.matches(FIELD), keyboardInside: inside && !!a?.matches(':focus-visible') })
+}
+
+// Everything mounted, by host element, with its role (for tuning updates).
+const mounted = new Map<Element, Handle>()
+const roles = new Map<Element, Role>()
+let engine: Qyin | null = null
+let readyResolve: (q: Qyin | null) => void = () => {}
+const ready = new Promise<Qyin | null>((r) => { readyResolve = r })
+
+function extra(role: Role, el: Element): Record<string, unknown> {
+  if (role !== 'tabs') return {}
+  return {
+    items: TAB_ITEMS,
+    getSelected: () => selectedIndex([...el.querySelectorAll(TAB_ITEMS)].map((b) => ({
+      checked: b.getAttribute('aria-checked'), pressed: b.getAttribute('aria-pressed'),
+      selected: b.getAttribute('aria-selected'), current: b.getAttribute('aria-current'),
+    }))),
+  }
+}
+
+/**
+ * Glass for an element React owns and keeps (a switch's or slider's input).
+ * Returns the cleanup for the effect that called it. The engine wraps the
+ * input in its own host span, so give it a wrapper element of its own.
+ */
+export function mountGlass(el: Element, kind: Kind, role: Role): () => void {
+  let dead = false
+  let h: Handle | null = null
+  void ready.then((Q) => {
+    if (dead || !Q || !el.isConnected) return
+    try {
+      h = Q[kind](el, { ...optionsFor(role, getTune()), ...extra(role, el) })
+      mounted.set(el, h); roles.set(el, role)
+    } catch (e) { console.warn(e) }
+  })
+  return () => {
+    dead = true
+    if (h) { try { h.destroy() } catch { /* gone */ } }
+    mounted.delete(el); roles.delete(el)
+  }
+}
+
+/** Tell the engine a React-controlled value changed (switch/slider). */
+export function syncGlass(el: Element): void { mounted.get(el)?.sync?.() }
+
 export async function installQyin(): Promise<void> {
-  try { await import('../vendor/qyin-liquid-glass.js') } catch (e) { console.warn('liquid glass unavailable', e); return }
+  try { await import('../vendor/qyin-liquid-glass.js') } catch (e) { console.warn('liquid glass unavailable', e); readyResolve(null); return }
   const Q = window.QyinGlass
-  if (!Q) return
+  if (!Q) { readyResolve(null); return }
+  engine = Q
+  Q.holdsFocus = domHoldsFocus
   const bg = await ensureWall()
   await bg.decode().catch(() => undefined)
   Q.configure({ backdrop: bg, theme: 'dark', quality: getTune().quality })
   document.documentElement.classList.add('qg-on')
+  readyResolve(Q)
 
-  const mounted = new Map<Element, Handle>()
-  const roles = new Map<Element, Role>()
   // React rewrites className (e.g. toggling .sel) and drops the engine's qg-*
   // classes; put them back in the same microtask, before the frame paints.
+  // A segmented control's selection is ARIA state; move its pill when it changes.
   const keep = new WeakMap<Element, string[]>()
   new MutationObserver((ms) => {
     for (const m of ms) {
-      const want = keep.get(m.target as Element)
-      if (want && mounted.has(m.target as Element)) {
-        const cl = (m.target as Element).classList
-        for (const c of want) if (!cl.contains(c)) cl.add(c)
+      const t = m.target as Element
+      if (m.attributeName === 'class') {
+        const want = keep.get(t)
+        if (want && mounted.has(t)) for (const c of want) if (!t.classList.contains(c)) t.classList.add(c)
+      } else {
+        const host = t.parentElement
+        if (host && roles.get(host) === 'tabs') mounted.get(host)?.refresh?.()
       }
     }
-  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] })
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-checked', 'aria-pressed', 'aria-selected'] })
   let pending = 0
   const sweep = (): void => {
     pending = 0
@@ -142,7 +190,7 @@ export async function installQyin(): Promise<void> {
         if (mounted.has(el) || !(el as HTMLElement).offsetWidth) return
         if (el.parentElement?.closest('.qg-surface') && kind === 'surface') return
         try {
-          mounted.set(el, Q[kind](el, optionsFor(role, t)))
+          mounted.set(el, Q[kind](el, { ...optionsFor(role, t), ...extra(role, el) }))
           roles.set(el, role)
           keep.set(el, [...el.classList].filter((c) => c.startsWith('qg-')))
         } catch (e) { console.warn(e) }
@@ -162,32 +210,28 @@ export async function installQyin(): Promise<void> {
 
   // The engine redraws on scroll, resize and size changes, but not when a host
   // only moves (a tile dragged or re-flowed via transform, a menu sliding in,
-  // the board's bounce). Without this the lens keeps showing the wallpaper
-  // from where the host used to be. Track every host's box each frame and
-  // resample the ones that moved; idle frames cost one rect read per host.
-  const boxes = new WeakMap<Element, string>()
+  // the board's bounce). Track every host's box each frame and resample the
+  // ones that moved (glassPolicy.movedHosts).
+  const boxes = new Map<Element, string>()
   const track = (): void => {
     if (!document.hidden) {
-      for (const [el, h] of mounted) {
-        const r = el.getBoundingClientRect()
-        const k = `${Math.round(r.left * 2)},${Math.round(r.top * 2)},${Math.round(r.width)},${Math.round(r.height)}`
-        if (boxes.get(el) !== k) {
-          const first = !boxes.has(el)
-          boxes.set(el, k)
-          if (!first) (h as Handle & { refresh?: () => void }).refresh?.()
-        }
-      }
+      const now: Array<[Element, string]> = []
+      for (const el of mounted.keys()) if (el.isConnected) now.push([el, boxKey(el.getBoundingClientRect())])
+      for (const el of movedHosts(boxes, now)) mounted.get(el)?.refresh?.()
+      for (const el of boxes.keys()) if (!mounted.has(el)) boxes.delete(el)
     }
     requestAnimationFrame(track)
   }
   requestAnimationFrame(track)
 
   // 设置 › 液态玻璃: apply every change to every surface at once.
-  onTune((t) => {
-    Q.configure({ backdrop: bg, theme: 'dark', quality: t.quality })
+  onTune((tune) => {
+    Q.configure({ backdrop: bg, theme: 'dark', quality: tune.quality })
     for (const [el, h] of mounted) {
       const role = roles.get(el)
-      if (role) try { h.update(optionsFor(role, t)) } catch { /* gone */ }
+      if (role) try { h.update(optionsFor(role, tune)) } catch { /* gone */ }
     }
   })
 }
+
+export function glassEngine(): Qyin | null { return engine }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { FEELS, LOOKS, getTune, matchName, onTune, resetTune, setTune, type GlassTune } from '../styles/glassTune'
+import { GlassRange } from './GlassControls'
 import { Footnote, SectionHead, Toggle } from './parts'
 import './glass-page.css'
 
@@ -77,14 +78,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 function Slider({ label, lo, hi, min, max, value, onChange }: { label: string; lo: string; hi: string; min: number; max: number; value: number; onChange: (v: number) => void }) {
   return (
-    <label className="gl-sl">
+    <div className="gl-sl">
       <span className="gl-top">
         <span className="gl-lb">{label}</span>
         <span className="gl-v">{Math.round(value)}</span>
       </span>
-      <input type="range" min={min} max={max} step={1} value={Math.round(value)} onChange={(e) => onChange(+e.currentTarget.value)} />
+      <GlassRange min={min} max={max} value={Math.round(value)} label={label} onChange={onChange} />
       <span className="gl-ends"><span>{lo}</span><span>{hi}</span></span>
-    </label>
+    </div>
   )
 }
 

@@ -14,7 +14,9 @@
 .gl-top { display: flex; justify-content: space-between; align-items: baseline; }
 .gl-lb { font-size: 13px; color: var(--t1); }
 .gl-v { font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
-.gl-sl input[type=range] { width: 100%; margin: 8px 0 2px; accent-color: var(--accent); }
+.gl-rg { display: block; margin: 6px 0 2px; }
+.gl-rg > input[type=range] { width: 100%; accent-color: var(--accent); }
+.gl-rg .qg-slider { display: block; width: 100%; --qg-height: 30px; --qg-rail: 5px; }
 .gl-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--t3); }
 .gl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .gl-seg { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }

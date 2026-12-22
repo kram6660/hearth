@@ -25,7 +25,7 @@ test('sideEntries: two groups with the fixed pages, then every app', () => {
   assert.equal(groups[0].label, 'Hearth')
   assert.deepEqual(
     groups[0].entries.map((e) => e.label),
-    ['通用', '通知', '网络与远程访问', '诊断'],
+    ['通用', '通知', '网络与远程访问', '诊断', '液态玻璃'],
   )
   assert.deepEqual(
     groups[0].entries.map((e) => e.route.page),

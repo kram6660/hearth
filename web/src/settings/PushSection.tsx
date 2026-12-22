@@ -23,6 +23,7 @@ import {
 import { pushClient, rememberOwnId, savedOwnId, type BrowserSubscription } from '../notify/pushWeb'
 import { openSettings, showToast } from '../state/store'
 import './push.css'
+import { GlassSwitch } from './GlassControls'
 
 // ---- icons, as in the settings sample ----
 
@@ -81,7 +82,7 @@ const MoreIcon = (): ReactNode => (
 )
 
 function Toggle({ on, disabled, onToggle }: { on: boolean; disabled: boolean; onToggle: () => void }) {
-  return <button type="button" className="wp-tgl" role="switch" aria-checked={on} aria-label="此设备接收推送" disabled={disabled} onClick={onToggle} />
+  return <GlassSwitch className="wp-tgl" on={on} label="此设备接收推送" disabled={disabled} onToggle={onToggle} />
 }
 
 /** What became of a test push: the first failure, or that it went out. */

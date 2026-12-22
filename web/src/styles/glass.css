@@ -250,3 +250,22 @@
 :root[data-glass] .lg-clock b { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 :root[data-glass] .lg-clock span { font-size: 13px; color: var(--t2); }
 :root[data-glass] .top .search ~ .lg-clock, :root[data-glass][data-narrow] .lg-clock { display: none; }
+
+/* ------------------------------------- GlassStudio controls (Qyin tabs/switch/slider) */
+/* Keyboard focus ring in the accent, as GlassStudio draws it. */
+:root[data-glass].qg-on { --qg-accent: var(--accent); }
+/* Segmented controls become Qyin tabs: a glass base with a sliding glass pill
+   that magnifies the label under it. The control's own chips step aside. */
+:root[data-glass].qg-on .qg-tabs:is(.pn-seg, .pk-seg, .snv-tabs, .gl-seg) {
+  position: relative; display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 4px;
+  border-radius: 999px; background: transparent !important; box-shadow: none !important; border: 0 !important;
+}
+:root[data-glass].qg-on .qg-tabs:is(.pn-seg, .pk-seg, .snv-tabs, .gl-seg) > button {
+  flex: 1 1 auto; height: 30px; padding: 0 14px; border-radius: 999px; border: 0 !important;
+  background: transparent !important; box-shadow: none !important; color: var(--t1); font-weight: 500;
+}
+:root[data-glass].qg-on .pk-seg-full.qg-tabs { display: flex; width: 100%; }
+/* Switches and sliders: GlassStudio's proportions (toggles 56 x 32, sliders a 5px rail). */
+:root[data-glass].qg-on .gl-sw { display: inline-flex; flex: none; }
+:root[data-glass].qg-on .gl-sw > .qg-switch { --qg-width: 50px; --qg-height: 30px; }
+:root[data-glass].qg-on .gl-sw .qg-bar { --qg-track: rgb(255 255 255 / .16); } /* allow-color */

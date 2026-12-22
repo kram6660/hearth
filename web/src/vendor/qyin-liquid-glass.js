@@ -1460,7 +1460,7 @@ void main(){
       }
       const g=press.geometry(m.cfg);
       const amount=m.cfg.interactive?.24:0;
-      const focus=el.matches(':focus-within')?1:0;
+      const focus=(q.holdsFocus?q.holdsFocus(el):el.matches(':focus-within'))?1:0; /* fork: Hearth tiles take focus on click; see styles/glassPolicy.ts holdsFocus */
       const gain=m.cfg.contentMotion==='follow'?1:m.cfg.contentMotion==='subtle'?.35:0;
       if(gain&&!focus){
         adjusted=true;

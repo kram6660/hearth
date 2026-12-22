@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { showToast } from '../state/store'
+import { GlassSwitch } from './GlassControls'
 import { ChevronIcon } from './icons'
 
 // The pieces the settings pages are built from: a section title, a card's
@@ -103,7 +104,7 @@ export function SubRow({ title, pill, desc, right }: { title: ReactNode; pill?: 
 
 /** A switch. The label names what it switches for screen readers. */
 export function Toggle({ on, label, disabled, onToggle }: { on: boolean; label: string; disabled?: boolean; onToggle: () => void }) {
-  return <button type="button" className="st-tgl" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onToggle} />
+  return <GlassSwitch on={on} label={label} disabled={disabled} onToggle={onToggle} />
 }
 
 /** The sentence under a card that says what it is for. */
