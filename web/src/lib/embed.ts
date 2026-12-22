@@ -1,5 +1,6 @@
 import { lanAddress, resolveOpenTarget } from './open'
 import type { EmbedCheck, HomeApp } from './types'
+import { rehostFor } from './selfnet'
 
 // What an embedded page is to the home screen: which address it loads from
 // on this page, what it may do inside its frame, and what the server's look
@@ -53,6 +54,19 @@ function parseHttpsUrl(url: string | undefined): URL | null {
  * HTTP with no tailnet address to go to is mixed content, and is said so.
  */
 export function resolveEmbed(
+  app: AppAddresses,
+  url: string,
+  pageHostname: string,
+  secure = false,
+  widgetRemoteUrl?: string,
+  pageOrigin?: string,
+): EmbedTarget {
+  // Fork: an embedded page of this machine follows the address the page came in on (lib/selfnet.ts).
+  const t = resolveEmbedRaw(app, url, pageHostname, secure, widgetRemoteUrl, pageOrigin)
+  return t.kind === 'url' ? { ...t, url: rehostFor(t.url, pageHostname, secure, pageOrigin) } : t
+}
+
+function resolveEmbedRaw(
   app: AppAddresses,
   url: string,
   pageHostname: string,

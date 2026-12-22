@@ -142,7 +142,7 @@
 :root[data-glass] .qg-veil { position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, rgb(0 0 0 / .38) 0, rgb(0 0 0 / 0) 190px), radial-gradient(130% 95% at 50% 35%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .34) 100%); } /* allow-color */
 :root:not([data-glass]) .qg-wall, :root:not([data-glass]) .qg-veil { display: none; }
-:root[data-glass] .qg-host:is(.t, .tb, .menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu, .toast) {
+:root[data-glass] .qg-host:is(.t, .tb, .pv, .menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu, .toast) {
   background: transparent !important; border-color: transparent !important; box-shadow: none !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
@@ -206,6 +206,7 @@
 :root[data-glass] .mi { border-radius: 11px; height: 34px; transition: background .15s; }
 :root[data-glass] .mi:hover, :root[data-glass] .mi.h { background: rgb(255 255 255 / .11); } /* allow-color */
 :root[data-glass] .sizes button { border-radius: 10px; background: rgb(255 255 255 / .07); } /* allow-color */
+:root[data-glass] .sizes button.on { color: var(--accent); font-weight: 600; }
 :root[data-glass] .sizes button.on { box-shadow: inset 1px 1px 0 -0.5px rgb(255 255 255 / .5), 0 4px 14px -4px var(--accent); } /* allow-color */
 :root[data-glass] .bell-row { border-radius: 12px; border-top: 0; margin: 2px 4px; }
 :root[data-glass] .bell-row:hover { background: rgb(255 255 255 / .08); } /* allow-color */
@@ -218,6 +219,9 @@
   box-shadow: inset 1px 1px 0 -0.5px rgb(255 255 255 / .38), inset 0 0 0 1px rgb(255 255 255 / .06); /* allow-color */
   transition: background .2s, transform .35s var(--spring);
 }
+:root[data-glass] .btn.sm { height: 28px; padding: 0 12px; font-size: 12px; }
+:root[data-glass] .btn.icon-only { width: 30px; height: 30px; padding: 0; justify-content: center; flex: none; }
+:root[data-glass] .btn.sm.icon-only { width: 28px; height: 28px; }
 :root[data-glass] .btn:hover { background: rgb(255 255 255 / .15); } /* allow-color */
 :root[data-glass] .btn:active { transform: scale(.96); }
 :root[data-glass] .btn.pri {
@@ -264,7 +268,11 @@
   flex: 1 1 auto; height: 30px; padding: 0 14px; border-radius: 999px; border: 0 !important;
   background: transparent !important; box-shadow: none !important; color: var(--t1); font-weight: 500;
 }
+:root[data-glass].qg-on .qg-tabs:is(.pn-seg, .pk-seg, .snv-tabs, .gl-seg):not(.pk-seg-full) { justify-self: start; align-self: center; width: max-content; max-width: 100%; }
+:root[data-glass].qg-on .qg-tabs:is(.pn-seg, .pk-seg, .snv-tabs, .gl-seg):not(.pk-seg-full) > button { flex: 0 0 auto; }
 :root[data-glass].qg-on .pk-seg-full.qg-tabs { display: flex; width: 100%; }
+/* The drag ghost gets glass of its own (qyin.ts); drop the lifted shadow box. */
+:root[data-glass].qg-on .drag-ghost > .t { background: transparent; }
 /* Switches and sliders: GlassStudio's proportions (toggles 56 x 32, sliders a 5px rail). */
 :root[data-glass].qg-on .gl-sw { display: inline-flex; flex: none; }
 :root[data-glass].qg-on .gl-sw > .qg-switch { --qg-width: 50px; --qg-height: 30px; }

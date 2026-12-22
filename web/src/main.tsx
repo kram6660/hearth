@@ -14,6 +14,7 @@ import { App } from './app/App'
 import { syncDevice } from './app/device'
 import './styles/safe-area.css'
 import './styles/glass.css'
+import { loadSelfNet } from './lib/selfnet'
 import { installQyin } from './styles/qyin'
 import { installTheme } from './design/theme'
 import { getState, subscribe } from './state/store'
@@ -88,6 +89,9 @@ async function main(): Promise<void> {
   installTheme(document.documentElement, { getTheme: () => getState().theme, subscribe })
   // What kind of screen this is decides the layout; know it before the first render.
   syncDevice()
+  // Which addresses are this machine's, so its links follow the address the
+  // page came in on (lib/selfnet.ts). Not in the mock, which has no network.
+  if (import.meta.env.VITE_MOCK !== '1') await loadSelfNet()
   createRoot(document.getElementById('root') as HTMLElement).render(
     <StrictMode>
       <App />

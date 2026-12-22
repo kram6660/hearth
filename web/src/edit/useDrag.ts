@@ -23,6 +23,7 @@ import {
   type ProbeCell,
 } from './drag'
 import { editGeneration, getSession, recordStep, removeBlock, suspendHistory } from './session'
+import { withoutGlassClasses } from '../styles/glassPolicy'
 
 // Drag and drop in edit mode (B7). Tile spreads useDrag(key) onto its `.slot`.
 //
@@ -323,6 +324,13 @@ function buildGhost(tile: HTMLElement, w: number, h: number, grabX: number, grab
   clone.classList.remove('sel')
   for (const a of ['tabindex', 'role', 'aria-label', 'title', 'id']) clone.removeAttribute(a)
   clone.querySelector('.del')?.remove()
+  // Fork: the clone carries the engine's lens layers and classes; strip them
+  // so the glass mounts afresh on the ghost (styles/qyin.ts, .drag-ghost).
+  for (const n of clone.querySelectorAll('[class*="qg-"]')) {
+    if (n.getAttribute('aria-hidden') === 'true' && [...n.classList].some((c) => c.startsWith('qg-'))) n.remove()
+    else n.setAttribute('class', withoutGlassClasses(n.getAttribute('class') ?? ''))
+  }
+  clone.setAttribute('class', withoutGlassClasses(clone.getAttribute('class') ?? ''))
   wrap.appendChild(clone)
   return wrap
 }

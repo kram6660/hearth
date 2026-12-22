@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { forAll, gen, type Rng } from '../lib/prop'
-import { CONTROL_MATERIAL, boxKey, chooseWall, holdsFocus, movedHosts, optionsFor, sanitize, selectedIndex, type Role } from './glassPolicy'
+import { CONTROL_MATERIAL, boxKey, restoreClasses, withoutGlassClasses, chooseWall, holdsFocus, movedHosts, optionsFor, sanitize, selectedIndex, type Role } from './glassPolicy'
 import { DEFAULT_TUNE, FEELS, LOOKS, matchName, type GlassTune } from './glassTune'
 
 const ROLES: Role[] = ['card', 'icon', 'bar', 'chip', 'panel', 'tabs', 'switch', 'slider']
@@ -117,4 +117,38 @@ test('chooseWall: readable source wins, a visible one is still shown, else the s
 test('presets: applying a look or a feel makes it the matched one', () => {
   for (const [name, v] of LOOKS) assert.equal(matchName({ ...DEFAULT_TUNE, ...v }, LOOKS), name)
   for (const [name, v] of FEELS) assert.equal(matchName({ ...DEFAULT_TUNE, ...v }, FEELS), name)
+})
+
+const ENGINE = ['qg-host', 'qg-surface', 'qg-button', 'qg-tabs', 'qg-relative', 'qg-paused', 'qg-rendered', 'qg-lite', 'qg-pressed', 'qg-lifted', 'qg-bare'] as const
+const OWN = ['t', 'icon', 'wgt', 'sel', 'on', 'off', 'pn-seg'] as const
+
+// Bug (296→297): the class keeper restored qg-paused, so a host mounted off
+// screen (a segmented control lower in a settings page) never resumed and
+// fell back to the flat "layered" look with no selection pill.
+test('restoreClasses: engine toggles of state classes are never undone', () => {
+  forAll('engine-toggle', (r) => ({ own: gen.array(gen.pick(OWN), 0, 4)(r), eng: gen.array(gen.pick(ENGINE), 0, 6)(r), flip: gen.pick(ENGINE.filter((c) => c !== 'qg-host'))(r) }), ({ own, eng, flip }) => {
+    const before = [...new Set([...own, 'qg-host', ...eng])]
+    const after = before.includes(flip) ? before.filter((c) => c !== flip) : [...before, flip]
+    assert.deepEqual(restoreClasses(before.join(' '), after.join(' ')), [])
+  })
+})
+
+test('restoreClasses: a React className rewrite gets exactly the lost qg classes back', () => {
+  forAll('react-rewrite', (r) => ({ own: gen.array(gen.pick(OWN), 0, 4)(r), eng: gen.array(gen.pick(ENGINE), 0, 6)(r), next: gen.array(gen.pick(OWN), 0, 4)(r) }), ({ own, eng, next }) => {
+    const before = [...new Set([...own, 'qg-host', ...eng])]
+    const back = restoreClasses(before.join(' '), next.join(' '))
+    assert.deepEqual(new Set(back), new Set(before.filter((c) => c.startsWith('qg-'))))
+  })
+  assert.deepEqual(restoreClasses(null, 't icon'), [])
+})
+
+// Bug: the drag ghost was a clone that still carried the engine's classes and
+// dead lens layers, so only the glyph floated, with no glass.
+test('withoutGlassClasses: drops every qg class, keeps the rest in order, idempotent', () => {
+  forAll('strip', (r) => gen.array((rr: Rng) => (gen.bool()(rr) ? gen.pick(ENGINE)(rr) : gen.pick(OWN)(rr)), 0, 10)(r), (cls) => {
+    const out = withoutGlassClasses(cls.join('  '))
+    assert.ok(!out.split(' ').some((c) => c.startsWith('qg-')))
+    assert.deepEqual(out.split(' ').filter(Boolean), cls.filter((c) => !c.startsWith('qg-')))
+    assert.equal(withoutGlassClasses(out), out)
+  })
 })

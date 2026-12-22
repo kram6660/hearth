@@ -78,7 +78,7 @@ export function optionsFor(role: Role, t: GlassTune): Options {
       material: t.material + 0.5 * t.panelFrost, frost: t.frost + 0.6 * t.panelFrost,
       opacity: t.opacity + 0.3 * t.panelFrost, clarity: t.clarity - 0.3 * t.panelFrost,
     }; break
-    case 'chip': o = { ...control('chip'), appearance: 'interaction', reflection: 'soft', isolatePress: true, wrapText: true, contentMotion: cm('follow') }; break
+    case 'chip': o = { ...control('chip'), appearance: 'interaction', reflection: 'soft', isolatePress: true, contentMotion: cm('follow') }; break
     case 'tabs': o = { ...control('tabs'), tabMode: 'smooth', tabMask: true, tabAccent: true, reselect: false }; break
     case 'switch': o = control('switch'); break
     case 'slider': o = control('slider'); break
@@ -110,4 +110,24 @@ export function chooseWall(hasSource: boolean, readable: boolean, visible: boole
   if (hasSource && readable) return 'source-readable'
   if (hasSource && visible) return 'source-visible'
   return 'server'
+}
+
+/**
+ * React rewrites an element's whole className on re-render, which drops the
+ * engine's qg-* classes. Given the class attribute before and after one
+ * mutation, the qg-* classes to put back: only when the rewrite dropped
+ * qg-host (the engine never removes it from a live host). A single state
+ * class the engine itself toggles (qg-paused, qg-rendered, ...) is left alone;
+ * restoring those froze hosts that were mounted off screen (bug, 2026-12-22).
+ */
+export function restoreClasses(before: string | null, after: string | null): string[] {
+  const was = (before ?? '').split(/\s+/).filter(Boolean)
+  const now = new Set((after ?? '').split(/\s+/).filter(Boolean))
+  if (!was.includes('qg-host') || now.has('qg-host')) return []
+  return was.filter((c) => c.startsWith('qg-') && !now.has(c))
+}
+
+/** A class list without the engine's qg-* classes (a cloned host must not look mounted). */
+export function withoutGlassClasses(className: string): string {
+  return className.split(/\s+/).filter((c) => c && !c.startsWith('qg-')).join(' ')
 }

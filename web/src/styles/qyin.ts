@@ -1,4 +1,4 @@
-import { boxKey, chooseWall, holdsFocus, movedHosts, optionsFor, selectedIndex, type Role } from './glassPolicy'
+import { boxKey, chooseWall, holdsFocus, movedHosts, optionsFor, restoreClasses, selectedIndex, type Role } from './glassPolicy'
 import { getTune, onTune } from './glassTune'
 
 // Fork: liquid glass from Qyin Liquid Glass 3.0 (MIT, vendor/), the engine of
@@ -30,9 +30,12 @@ const RULES: Array<[string, Kind, Role]> = [
   ['.top .tb', 'surface', 'bar'],
   ['.top .tb > button, .top .tb > a', 'button', 'chip'],
   ['.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu', 'surface', 'panel'],
-  ['.st-nav, .sizes > button, .gl-chip, .gl-reset', 'button', 'chip'],
+  ['.st-nav, .sizes > button', 'button', 'chip'],
   ['.pn-seg, .pk-seg, .snv-tabs, .gl-seg', 'tabs', 'tabs'],
   ['.toast', 'surface', 'bar'],
+  ['.pv', 'surface', 'panel'],
+  ['.drag-ghost > .t.wgt', 'surface', 'card'],
+  ['.drag-ghost > .t:not(.wgt)', 'surface', 'icon'],
 ]
 
 let wall: HTMLImageElement | null = null
@@ -142,8 +145,8 @@ export function mountGlass(el: Element, kind: Kind, role: Role): () => void {
   })
   return () => {
     dead = true
-    if (h) { try { h.destroy() } catch { /* gone */ } }
     mounted.delete(el); roles.delete(el)
+    if (h) { try { h.destroy() } catch { /* gone */ } }
   }
 }
 
@@ -163,26 +166,25 @@ export async function installQyin(): Promise<void> {
   readyResolve(Q)
 
   // React rewrites className (e.g. toggling .sel) and drops the engine's qg-*
-  // classes; put them back in the same microtask, before the frame paints.
-  // A segmented control's selection is ARIA state; move its pill when it changes.
-  const keep = new WeakMap<Element, string[]>()
+  // classes; put them back in the same microtask, before the frame paints
+  // (glassPolicy.restoreClasses). A segmented control's selection is ARIA
+  // state; move its pill when it changes.
   new MutationObserver((ms) => {
     for (const m of ms) {
       const t = m.target as Element
       if (m.attributeName === 'class') {
-        const want = keep.get(t)
-        if (want && mounted.has(t)) for (const c of want) if (!t.classList.contains(c)) t.classList.add(c)
+        if (mounted.has(t)) for (const c of restoreClasses(m.oldValue, t.getAttribute('class'))) t.classList.add(c)
       } else {
         const host = t.parentElement
         if (host && roles.get(host) === 'tabs') mounted.get(host)?.refresh?.()
       }
     }
-  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-checked', 'aria-pressed', 'aria-selected'] })
+  }).observe(document.body, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'aria-checked', 'aria-pressed', 'aria-selected'] })
   let pending = 0
   const sweep = (): void => {
     pending = 0
     for (const [el, h] of mounted) {
-      if (!el.isConnected) { try { h.destroy() } catch { /* gone */ } mounted.delete(el); roles.delete(el) }
+      if (!el.isConnected) { mounted.delete(el); roles.delete(el); try { h.destroy() } catch { /* gone */ } }
     }
     const t = getTune()
     for (const [sel, kind, role] of RULES) {
@@ -192,7 +194,6 @@ export async function installQyin(): Promise<void> {
         try {
           mounted.set(el, Q[kind](el, { ...optionsFor(role, t), ...extra(role, el) }))
           roles.set(el, role)
-          keep.set(el, [...el.classList].filter((c) => c.startsWith('qg-')))
         } catch (e) { console.warn(e) }
       })
     }

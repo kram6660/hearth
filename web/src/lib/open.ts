@@ -1,3 +1,4 @@
+import { rehostFor } from './selfnet'
 import type { HomeApp } from './types'
 
 /** Said (as a toast, or on a preview card) of an app that has no address this page can open. */
@@ -85,6 +86,17 @@ function withLinkPath(baseUrl: string, linkUrl: string | undefined): string {
  * and `pageOrigin` (optional, e.g. `location.origin`) preserves Hearth's port.
  */
 export function resolveOpenTarget(
+  app: Pick<HomeApp, 'kind' | 'source' | 'url' | 'remote_url' | 'local_url' | 'lan_port'> & Partial<Pick<HomeApp, 'id'>>,
+  pageHostname: string,
+  secure = false,
+  pageOrigin?: string,
+): OpenTarget {
+  // Fork: a link to this machine follows the address the page came in on (lib/selfnet.ts).
+  const t = resolveOpenTargetRaw(app, pageHostname, secure, pageOrigin)
+  return 'url' in t ? { url: rehostFor(t.url, pageHostname, secure, pageOrigin) } : t
+}
+
+function resolveOpenTargetRaw(
   app: Pick<HomeApp, 'kind' | 'source' | 'url' | 'remote_url' | 'local_url' | 'lan_port'> & Partial<Pick<HomeApp, 'id'>>,
   pageHostname: string,
   secure = false,
