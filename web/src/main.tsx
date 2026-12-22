@@ -13,6 +13,7 @@ import { App } from './app/App'
 import { syncDevice } from './app/device'
 import './styles/safe-area.css'
 import './styles/glass.css'
+import { installLiquid } from './styles/liquid'
 import { installTheme } from './design/theme'
 import { getState, subscribe } from './state/store'
 
@@ -45,6 +46,10 @@ function trackGlassLight(): void {
 async function main(): Promise<void> {
   syncGlass()
   trackGlassLight()
+  if (document.documentElement.dataset.glass !== undefined) {
+    if (document.body) installLiquid()
+    else document.addEventListener('DOMContentLoaded', installLiquid, { once: true })
+  }
   if (import.meta.env.VITE_MOCK === '1') {
     // Dev only: the whole branch (and the mock, with its test vectors) is
     // removed from production builds.

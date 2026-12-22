@@ -136,6 +136,9 @@ func (s *UIService) KitCSS(ctx context.Context, mode uikit.Mode, phone bool) (st
 		if k == "card-2" || k == "track" {
 			v = "color-mix(in srgb," + v + " 38%,transparent)"
 		}
+		if k == "t3" {
+			v = "color-mix(in srgb," + v + " 45%," + tokens["t2"] + ")"
+		}
 		root.WriteString("--" + k + ":" + v + ";")
 	}
 	root.WriteString("--font:" + widgetFont + ";")

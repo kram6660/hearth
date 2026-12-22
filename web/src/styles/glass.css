@@ -68,9 +68,8 @@
 /* Cursor light (macOS-style hover), drawn over the content but under nothing interactive. */
 :root[data-glass] .t::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, -40%), rgb(255 255 255 / .22), rgb(255 255 255 / 0) 60%); /* allow-color */
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, -40%), rgb(255 255 255 / .13), rgb(255 255 255 / 0) 65%); /* allow-color */
   opacity: 0; transition: opacity .25s ease;
-  mix-blend-mode: soft-light;
 }
 :root[data-glass] .board .t:hover {
   transform: translateY(-3px) scale(1.025);
@@ -111,3 +110,49 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-glass] .board .t:hover { transform: none; }
 }
+
+/* ---------- Liquid glass (Chromium; liquid.ts sets the lens filter per tile) ---------- */
+:root[data-glass][data-liquid] { --lg-tint: rgb(14 16 24 / .16); } /* allow-color: nearly clear */
+:root[data-glass][data-liquid][data-mode=light] { --lg-tint: rgb(255 255 255 / .14); } /* allow-color */
+:root[data-glass][data-liquid] .t {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 2px 2px 1px -1px rgb(255 255 255 / .85),     /* allow-color: specular rim, light from top-left */
+    inset -2px -2px 1px -1px rgb(255 255 255 / .35),   /* allow-color: return light on the far rim */
+    inset 0 0 0 1px rgb(255 255 255 / .10),            /* allow-color */
+    inset 0 -18px 30px -24px rgb(255 255 255 / .25),   /* allow-color: caustic at the bottom */
+    0 12px 30px -10px rgb(0 0 0 / .35),                /* allow-color */
+    0 2px 6px rgb(0 0 0 / .10);                        /* allow-color */
+}
+:root[data-glass][data-liquid] .t > .lg-lens {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(140% 90% at 15% 0%, rgb(255 255 255 / .16) 0, rgb(255 255 255 / 0) 55%), /* allow-color: sheen */
+    var(--lg-tint);
+}
+:root[data-glass][data-liquid] .board .t:hover {
+  box-shadow:
+    inset 2px 2px 1px -1px rgb(255 255 255 / .95),     /* allow-color */
+    inset -2px -2px 1px -1px rgb(255 255 255 / .45),   /* allow-color */
+    inset 0 0 0 1px rgb(255 255 255 / .14),            /* allow-color */
+    inset 0 -18px 30px -24px rgb(255 255 255 / .3),    /* allow-color */
+    0 24px 46px -14px rgb(0 0 0 / .45),                /* allow-color */
+    0 4px 12px rgb(0 0 0 / .14);                       /* allow-color */
+}
+/* Content paints after the lens (the lens is the first positioned child). */
+:root[data-glass][data-liquid] .t > :not(.lg-lens):not(.badge):not(.sdot):not(.wf) { position: relative; }
+/* Regular variant: a deeper tint under text. */
+:root[data-glass][data-liquid] .t.lg-regular > .lg-lens {
+  background:
+    radial-gradient(140% 90% at 15% 0%, rgb(255 255 255 / .12) 0, rgb(255 255 255 / 0) 55%), /* allow-color */
+    rgb(16 18 26 / .38); /* allow-color */
+}
+:root[data-glass][data-liquid][data-mode=light] .t.lg-regular > .lg-lens {
+  background:
+    radial-gradient(140% 90% at 15% 0%, rgb(255 255 255 / .3) 0, rgb(255 255 255 / 0) 55%), /* allow-color */
+    rgb(255 255 255 / .5); /* allow-color */
+}
+/* Text on clear glass needs its own lift. */
+:root[data-glass][data-liquid] .t iframe { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .45)); } /* allow-color */
