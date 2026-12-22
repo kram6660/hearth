@@ -288,10 +288,23 @@
 
 /* ------------------------------------------------ host tabs (lib/peers.ts) */
 .host-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; }
-.host-tabs > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--t1); }
+.host-tabs > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 17px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--t1); }
 .host-tabs > button[aria-selected=true] { color: var(--accent); }
 .host-tabs > button:disabled { opacity: .45; cursor: not-allowed; }
 .host-tabs .ht-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t3); flex: none; }
 .host-tabs > button[data-status=online] .ht-dot { background: var(--ok, var(--accent)); }
 .host-tabs > button[data-status=offline] .ht-dot { background: var(--bad); }
 :root[data-glass]:not(.qg-on) .host-tabs { background: var(--card-2); }
+.brand:has(.host-tabs) { min-width: 0; }
+/* A phone's top bar also carries the bell, settings and edit buttons: the
+   tabs get smaller so the three hosts fit beside them. */
+@media (max-width: 560px) {
+  .host-tabs { gap: 0; padding: 2px; }
+  .host-tabs > button { height: 28px; padding: 0 12px; gap: 5px; font-size: 13px; }
+  .host-tabs .ht-dot { width: 5px; height: 5px; }
+}
+/* Narrower than that the tabs take a row of their own under the buttons. */
+@media (max-width: 419px) {
+  :root .top:has(.host-tabs) { flex-wrap: wrap; row-gap: 10px; height: auto; }
+  .top .brand:has(.host-tabs) { order: 3; flex: 1 0 100%; justify-content: center; }
+}
