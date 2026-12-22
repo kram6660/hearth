@@ -1,6 +1,7 @@
 package service
 
 import (
+	"crypto/tls"
 	"context"
 	"io"
 	"log/slog"
@@ -158,6 +159,10 @@ func probeLink(ctx context.Context, d Deps, a App) (up, probed bool) {
 	}
 	client := *d.HTTP
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	if t := selfSignedOK(client.Transport, req.URL.Scheme); t != nil {
+		client.Transport = t
+		defer t.CloseIdleConnections()
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return false, true
@@ -181,4 +186,27 @@ func healthProbeHost(host string) bool {
 		return false
 	}
 	return ip.IsLoopback() || ip.IsPrivate() || cgnat.Contains(ip)
+}
+
+// selfSignedOK (fork) is the transport for probing an https link on a private
+// address: the probe asks only whether something answers, and such services
+// (Proxmox on :8006, routers, NAS panels) almost always carry a self-signed
+// certificate, which made them show as stopped. nil keeps the client's own.
+func selfSignedOK(rt http.RoundTripper, scheme string) *http.Transport {
+	if scheme != "https" {
+		return nil
+	}
+	base, ok := rt.(*http.Transport)
+	if rt == nil {
+		base, ok = http.DefaultTransport.(*http.Transport)
+	}
+	if !ok || base == nil {
+		return nil
+	}
+	t := base.Clone()
+	if t.TLSClientConfig == nil {
+		t.TLSClientConfig = &tls.Config{}
+	}
+	t.TLSClientConfig.InsecureSkipVerify = true //nolint:gosec // a reachability probe of the user's own LAN service
+	return t
 }
