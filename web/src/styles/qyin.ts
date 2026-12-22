@@ -31,7 +31,7 @@ const RULES: Array<[string, Kind, Role]> = [
   ['.top .tb > button, .top .tb > a', 'button', 'chip'],
   ['.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu', 'surface', 'panel'],
   ['.st-nav, .sizes > button', 'button', 'chip'],
-  ['.pn-seg, .pk-seg, .snv-tabs, .gl-seg', 'tabs', 'tabs'],
+  ['.pn-seg, .pk-seg, .snv-tabs, .gl-seg, .host-tabs', 'tabs', 'tabs'],
   ['.toast', 'surface', 'bar'],
   ['.pv', 'surface', 'panel'],
   ['.drag-ghost > .t.wgt', 'surface', 'card'],

@@ -5,6 +5,7 @@ import type { Diagnostics } from '../lib/types'
 import { closeBell, openBell } from '../notify/bell'
 import { useHeadSync } from '../notify/useHeadSync'
 import { enterEdit, openSettings, useStore } from '../state/store'
+import { HostTabs } from './HostTabs'
 import { BellIcon, GearIcon, SparkleTilesIcon } from './icons'
 
 // The flame is the brand colour: the same in light and dark (visual direction §12).
@@ -73,7 +74,7 @@ export function Topbar({ metrics, sideways }: { metrics: Pick<BoardMetrics, 'pad
         {!sideways && (
           <div className="brand">
             <HearthLogo />
-            <span className="host">{name}</span>
+            <HostTabs fallback={name} />
             {summary && (
               <button
                 type="button"

@@ -277,3 +277,13 @@
 :root[data-glass].qg-on .gl-sw { display: inline-flex; flex: none; }
 :root[data-glass].qg-on .gl-sw > .qg-switch { --qg-width: 50px; --qg-height: 30px; }
 :root[data-glass].qg-on .gl-sw .qg-bar { --qg-track: rgb(255 255 255 / .16); } /* allow-color */
+
+/* ------------------------------------------------ host tabs (lib/peers.ts) */
+.host-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; }
+.host-tabs > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--t1); }
+.host-tabs > button[aria-selected=true] { color: var(--accent); }
+.host-tabs > button:disabled { opacity: .45; cursor: not-allowed; }
+.host-tabs .ht-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t3); flex: none; }
+.host-tabs > button[data-status=online] .ht-dot { background: var(--ok, var(--accent)); }
+.host-tabs > button[data-status=offline] .ht-dot { background: var(--bad); }
+:root[data-glass]:not(.qg-on) .host-tabs { background: var(--card-2); }
