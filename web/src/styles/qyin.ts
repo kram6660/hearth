@@ -12,16 +12,18 @@ interface Qyin {
 }
 declare global { interface Window { QyinGlass?: Qyin } }
 
-// 纯净水晶 (GlassStudio's "Pure Crystal" look) everywhere, with the studio's
-// motion: press squash and stretch, content that follows the glass, pointer
-// glint, and the 轻盈 feel.
-const CRYSTAL = { material: 0, opacity: 0.38, clarity: 0.94, reflection: 'subtle', frost: 0 }
+// A light frost between GlassStudio's 纯净水晶 and 柔雾磨砂: the wallpaper
+// stays readable through the glass but is softened (about 8px of blur), with
+// the studio's motion: press squash and stretch, content that follows the
+// glass, pointer glint, and the 轻盈 feel. Floating panels frost a bit more.
+const CRYSTAL = { material: 0.62, opacity: 0.95, clarity: 0.4, reflection: 'soft', frost: 1 }
+const FROSTED = { material: 0.8, opacity: 1.05, clarity: 0.3, reflection: 'soft', frost: 1.1 }
 const LIGHT_FEEL = { elasticity: 1.12, stretch: 0.92, follow: 1.14, damping: 0.93, release: 0.84 }
 const MOTION = { ...LIGHT_FEEL, glint: true, ambient: true, appearance: 'persistent' }
 const ICON = { ...CRYSTAL, ...MOTION, interactive: true, contentMotion: 'follow', thickness: 1.1, shine: 1.15 }
 const CARD = { ...CRYSTAL, ...MOTION, interactive: true, contentMotion: 'subtle', thickness: 0.9 }
 const BAR = { ...CRYSTAL, ...MOTION, interactive: false, thickness: 0.62, shine: 1.17 }
-const PANEL = { ...CRYSTAL, ...MOTION, interactive: false, thickness: 0.7 }
+const PANEL = { ...FROSTED, ...MOTION, interactive: false, thickness: 0.7 }
 const CHIP = { ...CRYSTAL, ...LIGHT_FEEL, appearance: 'interaction', material: 0.08, reflection: 'soft', isolatePress: true, contentMotion: 'follow' }
 
 const RULES: Array<[string, 'surface' | 'button', Record<string, unknown>]> = [
@@ -36,14 +38,44 @@ const RULES: Array<[string, 'surface' | 'button', Record<string, unknown>]> = [
 
 let wall: HTMLImageElement | null = null
 
-function ensureWall(): HTMLImageElement {
+// Load an image the glass may sample: it must be same-origin or CORS-clean,
+// otherwise WebGL refuses to read it.
+function loadReadable(src: string, cors: boolean): Promise<HTMLImageElement | null> {
+  return new Promise((done) => {
+    const img = new Image()
+    if (cors) { img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer' }
+    const t = setTimeout(() => done(null), 8000)
+    img.onload = () => {
+      clearTimeout(t)
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 1
+        const x = c.getContext('2d'); x?.drawImage(img, 0, 0, 1, 1); x?.getImageData(0, 0, 1, 1)
+        done(img)
+      } catch { done(null) }
+    }
+    img.onerror = () => { clearTimeout(t); done(null) }
+    img.src = src
+  })
+}
+
+// The wallpaper: the server's browser-side source first (the same random API
+// the Homepage dashboard uses, see /api/wallpaper/source), else /api/wallpaper.
+async function ensureWall(): Promise<HTMLImageElement> {
   if (wall?.isConnected) return wall
-  wall = document.createElement('img')
+  let img: HTMLImageElement | null = null
+  try {
+    const r = await fetch('/api/wallpaper/source', { cache: 'no-store' })
+    const url = r.ok ? ((await r.json()) as { url?: string }).url : ''
+    if (url) {
+      img = await loadReadable(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), true)
+      if (!img) console.warn('wallpaper source not readable (CORS); using /api/wallpaper')
+    }
+  } catch { /* no source */ }
+  if (!img) img = await loadReadable('/api/wallpaper', false) ?? new Image()
+  wall = img
   wall.className = 'qg-wall'
   wall.alt = ''
   wall.setAttribute('aria-hidden', 'true')
-  wall.decoding = 'async'
-  wall.src = '/api/wallpaper'
   const veil = document.createElement('div')
   veil.className = 'qg-veil'
   document.body.prepend(wall, veil)
@@ -54,7 +86,7 @@ export async function installQyin(): Promise<void> {
   try { await import('../vendor/qyin-liquid-glass.js') } catch (e) { console.warn('liquid glass unavailable', e); return }
   const Q = window.QyinGlass
   if (!Q) return
-  const bg = ensureWall()
+  const bg = await ensureWall()
   await bg.decode().catch(() => undefined)
   Q.configure({ backdrop: bg, theme: 'dark', quality: 'auto' })
   document.documentElement.classList.add('qg-on')
@@ -99,4 +131,26 @@ export async function installQyin(): Promise<void> {
   }).observe(document.body, { childList: true, subtree: true })
   addEventListener('resize', schedule, { passive: true })
   sweep()
+
+  // The engine redraws on scroll, resize and size changes, but not when a host
+  // only moves (a tile dragged or re-flowed via transform, a menu sliding in,
+  // the board's bounce). Without this the lens keeps showing the wallpaper
+  // from where the host used to be. Track every host's box each frame and
+  // resample the ones that moved; idle frames cost one rect read per host.
+  const boxes = new WeakMap<Element, string>()
+  const track = (): void => {
+    if (!document.hidden) {
+      for (const [el, h] of mounted) {
+        const r = el.getBoundingClientRect()
+        const k = `${Math.round(r.left * 2)},${Math.round(r.top * 2)},${Math.round(r.width)},${Math.round(r.height)}`
+        if (boxes.get(el) !== k) {
+          const first = !boxes.has(el)
+          boxes.set(el, k)
+          if (!first) (h as Handle & { refresh?: () => void }).refresh?.()
+        }
+      }
+    }
+    requestAnimationFrame(track)
+  }
+  requestAnimationFrame(track)
 }

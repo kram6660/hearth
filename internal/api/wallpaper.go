@@ -32,6 +32,17 @@ func wallpaperDir() string {
 	return filepath.Join(home, ".local", "share", "hearth")
 }
 
+// wallpaperSource (fork): GET /api/wallpaper/source tells the page which
+// image URL to load straight in the browser (HEARTH_WALLPAPER_BROWSER, e.g.
+// the same random-image API the Homepage dashboard uses). Such APIs often sit
+// behind a bot challenge the server cannot pass, while the user's browser can.
+// Empty means use /api/wallpaper.
+func (h *handler) wallpaperSource(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	_ = json.NewEncoder(w).Encode(map[string]string{"url": strings.TrimSpace(os.Getenv("HEARTH_WALLPAPER_BROWSER"))})
+}
+
 func (h *handler) wallpaper(w http.ResponseWriter, r *http.Request) {
 	mode := strings.TrimSpace(os.Getenv("HEARTH_WALLPAPER"))
 	if strings.EqualFold(mode, "off") {
