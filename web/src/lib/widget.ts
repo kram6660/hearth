@@ -14,6 +14,7 @@ import type {
   WidgetDecl,
   WidgetSize,
 } from './types'
+import { hostPage, pageAt } from './host'
 
 // Pure helpers for app widget region pages. Rendering is in
 // src/widget/ (A6); this file only decides which page and which address.
@@ -84,7 +85,7 @@ export function frameSrc(
   const q = new URLSearchParams({ size, device, mode, v: String(themeVersion) })
   if (tick > 0) q.set('r', String(tick))
   if (ctx === 'preview') q.set('ctx', 'preview')
-  return `/w/${encodeURIComponent(appId)}/${encodeURIComponent(name)}?${q.toString()}`
+  return hostPage(`/w/${encodeURIComponent(appId)}/${encodeURIComponent(name)}?${q.toString()}`)
 }
 
 /**
@@ -481,5 +482,5 @@ export function appMark(app: Pick<HomeApp, 'name' | 'icon'>): string {
 export function pageSecure(): boolean {
   if (typeof window === 'undefined') return false
   const said = window.__hearthMock?.secure
-  return said === undefined ? window.location.protocol === 'https:' : said
+  return said === undefined ? pageAt().secure : said
 }

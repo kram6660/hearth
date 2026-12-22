@@ -22,6 +22,7 @@ import {
 import { Footnote, Lead, SectionHead } from './parts'
 import { CopyIcon, ExternalIcon } from './icons'
 import { EyeIcon } from './widgeticons'
+import { pageAt } from '../lib/host'
 
 // 设置 › 应用 › 预览: the way into the interactive preview, the address it
 // shows (which can differ from the one a click opens), and how a page is
@@ -67,8 +68,8 @@ export function PreviewSection({ app, blockKey, editing, settings, onPreview, ca
   useEffect(() => setUrl(app.preview_url ?? ''), [app.preview_url])
 
   // Where this page is opened; whether an address can be shown here depends on it.
-  const hostname = window.location.hostname
-  const origin = window.location.origin
+  const hostname = pageAt().hostname
+  const origin = pageAt().origin
   const secure = pageSecure()
 
   const why = editing ? '编辑主屏时不能预览' : blockKey === null ? '当前布局的主屏上没有这个应用的块；放上去以后可以从这里预览' : null

@@ -10,6 +10,7 @@ import {
   type AddressTabId,
 } from './addrModel'
 import { CopyIcon, PencilIcon, PlusIcon } from './icons'
+import { pageAt } from '../lib/host'
 
 interface AddressRailProps {
   app: HomeApp
@@ -20,9 +21,9 @@ interface AddressRailProps {
 }
 
 export function AddressRail({ app, canExpose, exposing, onExpose, onSave }: AddressRailProps) {
-  const hostname = window.location.hostname
-  const origin = window.location.origin
-  const secure = window.location.protocol === 'https:'
+  const hostname = pageAt().hostname
+  const origin = pageAt().origin
+  const secure = pageAt().secure
 
   const items = useMemo(() => buildAddressItems(app, hostname, origin), [app, hostname, origin])
   const defaultId = useMemo(() => defaultActiveAddress(items, hostname, secure), [items, hostname, secure])

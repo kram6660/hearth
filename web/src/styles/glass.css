@@ -61,7 +61,15 @@
 /* --------------------------------------------------------------- wallpaper */
 /* Painted on the root element itself (it becomes the canvas background), with
    the vignette as extra layers: nothing can stack above or below it wrongly. */
-:root[data-glass] {
+:root[data-glass] { background: #07080c; } /* allow-color */
+/* Until the wallpaper and the glass are ready the page stays dark and empty,
+   then everything fades in once: no default wallpaper or plain blur first.
+   qg-off: the glass could not start (or took too long); the server's
+   wallpaper and the CSS look stand in. */
+:root[data-glass]:not(.qg-shown) .app { opacity: 0; }
+:root[data-glass] .app { transition: opacity .32s ease-out; }
+:root[data-glass].qg-on .qg-wall { animation: lg-fade .32s ease-out; }
+:root[data-glass].qg-off:not(.qg-on) {
   background:
     linear-gradient(180deg, rgb(0 0 0 / .42) 0, rgb(0 0 0 / 0) 200px),                 /* allow-color */
     radial-gradient(130% 95% at 50% 35%, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / .40) 100%),   /* allow-color */

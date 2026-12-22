@@ -33,6 +33,7 @@ import {
 } from './previewBar'
 import { shouldClosePreviewOnKey } from './previewKeys'
 import '../styles/preview.css'
+import { pageAt } from '../lib/host'
 
 // The interactive preview of an app's page: the whole page, to click and
 // scroll in, loaded when the preview opens and gone when it closes. Opened by
@@ -74,11 +75,11 @@ export function EmbedPreview({ app, size, tileKey, closing = false }: EmbedPrevi
   const viewportHeight = useViewportHeight()
   const room = usePhoneRoom(phone)
   const [anchor] = useState<Place | null>(() => measureTileRect(tileKey))
-  const hostname = window.location.hostname
+  const hostname = pageAt().hostname
   const secure = pageSecure()
   // Where a region is declared on goes by the page's real protocol: that is the picker's own rule.
-  const pickerSecure = window.location.protocol === 'https:'
-  const pageOrigin = window.location.origin
+  const pickerSecure = pageAt().secure
+  const pageOrigin = pageAt().origin
 
   const regionParams = useRegionParams()
   const target = previewTarget(app, hostname, secure, pageOrigin)
@@ -366,7 +367,7 @@ export function EmbedPreview({ app, size, tileKey, closing = false }: EmbedPrevi
           className={isArrived ? 'pvx-frame loaded' : 'pvx-frame'}
           style={{ colorScheme: regionParams.mode === 'light' ? 'light' : 'dark' }}
           title="交互预览：目标的整页"
-          sandbox={previewSandbox(doc === undefined ? pageUrl : null, window.location.origin)}
+          sandbox={previewSandbox(doc === undefined ? pageUrl : null, pageAt().origin)}
           src={doc === undefined ? pageUrl : undefined}
           srcDoc={doc}
           onLoad={() => {

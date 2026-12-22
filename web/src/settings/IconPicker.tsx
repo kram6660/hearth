@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 import type { IconLibEntry } from '../lib/types'
 import { classifyIconRef, dataUriTooLarge, isSingleEmoji, validServer } from './forms'
 import { CopyIcon } from './icons'
+import { hostSrc } from '../lib/host'
 
 const TABS = [
   { id: 'lib', label: '图标库' },
@@ -69,7 +70,7 @@ function Preview({ value }: { value: string }): ReactNode {
   const kind = classifyIconRef(value)
   if (kind === 'default') return <span className="ip-def">默认</span>
   if (kind === 'emoji') return <span className="emoji">{value}</span>
-  if (kind === 'url' || kind === 'data') return <img src={value} alt="" loading="lazy" />
+  if (kind === 'url' || kind === 'data') return <img src={hostSrc(value)} alt="" loading="lazy" />
   // lib:<slug>: resolved through the icon library search (batch plan §3.7).
   return <LibPreview slug={value.slice(4)} />
 }
@@ -91,7 +92,7 @@ function LibPreview({ slug }: { slug: string }) {
       alive = false
     }
   }, [slug])
-  return url ? <img src={url} alt="" loading="lazy" /> : null
+  return url ? <img src={hostSrc(url)} alt="" loading="lazy" /> : null
 }
 
 /** The search box and result grid; a request goes out 200 ms after typing stops. */
@@ -118,7 +119,7 @@ function LibTab({ disabled, onPick }: { disabled?: boolean; onPick: (slug: strin
           <div className="ip-grid">
             {entries.map((e) => (
               <button key={e.slug} type="button" title={e.slug} disabled={disabled} onClick={() => onPick(e.slug)}>
-                <img src={e.url} alt="" loading="lazy" />
+                <img src={hostSrc(e.url)} alt="" loading="lazy" />
               </button>
             ))}
           </div>

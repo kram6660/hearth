@@ -6,6 +6,7 @@ import { useStore } from '../state/store'
 import { metricsTransform } from './measure'
 import { useIconMetrics, usePrefersDark } from './useIconMetrics'
 import './icon.css'
+import { hostSrc } from '../lib/host'
 
 // Fills a tile's .logo box (batch plan B8): an image, an emoji, or the
 // first-letter glyph in the colours the server computed (styles/tile.css
@@ -25,7 +26,7 @@ export function AppIcon({ icon }: { icon: IconMeta }) {
 
   const dark = mode !== 'light'
   const useMonoMask = iconStyle === 'mono' && !!icon.mono
-  const src: string | undefined = useMonoMask ? icon.mono : dark && icon.dark && !broken ? icon.dark : icon.src
+  const src: string | undefined = hostSrc(useMonoMask ? icon.mono : dark && icon.dark && !broken ? icon.dark : icon.src)
   const metrics = useIconMetrics(src)
   const transform = metricsTransform(metrics)
   // switching variants (light/dark/mono) re-arms the load-failure fallback

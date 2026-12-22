@@ -19,6 +19,7 @@ import type {
   SystemInfo,
   Theme,
 } from '../lib/types'
+import { apiPath } from '../lib/host'
 
 // The one store. No library: a plain object, a listener set and
 // useSyncExternalStore. Other batches keep their own actions next to their
@@ -586,12 +587,25 @@ export function handleServerEvent(e: ServerEvent): void {
  * stops it. After a dropped connection comes back, everything is reloaded
  * because events in the gap are lost. Diagnostics are refetched every 5 minutes.
  */
+let closeEvents: (() => void) | null = null
+
+function openEvents(): void {
+  closeEvents?.()
+  closeEvents = connectEvents({ onEvent: handleServerEvent, onReconnect: () => void loadAll(), onState: setConnection }, apiPath('/api/events'))
+}
+
+/** Fork (multi-host): the event stream of the host now shown. */
+export function reconnectEvents(): void {
+  if (closeEvents) openEvents()
+}
+
 export function startSync(): () => void {
   void loadAll()
-  const close = connectEvents({ onEvent: handleServerEvent, onReconnect: () => void loadAll(), onState: setConnection })
+  openEvents()
   const timer = setInterval(() => void refreshDiagnostics(), DIAGNOSTICS_INTERVAL_MS)
   return () => {
     clearInterval(timer)
-    close()
+    closeEvents?.()
+    closeEvents = null
   }
 }

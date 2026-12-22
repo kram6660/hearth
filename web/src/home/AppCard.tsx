@@ -3,6 +3,7 @@ import type { HomeApp } from '../lib/types'
 import { NO_ADDRESS_MESSAGE, resolveOpenTarget } from '../lib/open'
 import { appSource } from '../lib/source'
 import { shortUrl } from '../panels/format'
+import { pageAt } from '../lib/host'
 
 /**
  * The preview content while there are no widgets (M3): an app card in the m
@@ -14,7 +15,7 @@ import { shortUrl } from '../panels/format'
  */
 export function AppCard({ app }: { app: HomeApp }) {
   // The address a click opens, as this page would open it.
-  const target = resolveOpenTarget(app, window.location.hostname, window.location.protocol === 'https:', window.location.origin)
+  const target = resolveOpenTarget(app, pageAt().hostname, pageAt().secure, pageAt().origin)
   const source = appSource(app)
   const status = app.health === 'up' ? 'up' : app.health === 'down' ? 'down' : undefined
   return (

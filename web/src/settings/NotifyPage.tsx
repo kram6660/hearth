@@ -9,6 +9,7 @@ import { NotifyApps } from './NotifyApps'
 import { Lead, SectionHead } from './parts'
 import { PushSection } from './PushSection'
 import './notify-page.css'
+import { pageAt } from '../lib/host'
 
 /**
  * 设置 › 通知: a reminder at the top while something is wrong, then the ways
@@ -81,7 +82,7 @@ function useNow(): number {
 /** 接入方式: the one route everything sends a notification with, folded up under its title row. */
 function HowTo() {
   const [open, setOpen] = useState(false)
-  const text = howToNotify(window.location.origin)
+  const text = howToNotify(pageAt().origin)
   const copy = (): void => {
     void copyText(text.command).then((ok) => showToast(ok ? '已复制' : '复制失败，请手动复制'))
   }

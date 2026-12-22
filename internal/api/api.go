@@ -59,6 +59,7 @@ func NewHandlerWith(svc *service.Services, logger *slog.Logger, opts Options) ht
 	mux.HandleFunc("GET /api/wallpaper", h.wallpaper)
 	mux.HandleFunc("GET /api/wallpaper/source", h.wallpaperSource)
 	mux.HandleFunc("GET /api/peers", h.peers)
+	mux.Handle("/h/{peer}/{rest...}", http.HandlerFunc(h.gateway))
 	mux.HandleFunc("GET /api/apps", h.listApps)
 	mux.HandleFunc("POST /api/apps", h.publish)
 	mux.HandleFunc("GET /api/apps/{id}", h.getApp)

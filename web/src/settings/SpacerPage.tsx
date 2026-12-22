@@ -28,6 +28,7 @@ import {
   previewRefused,
 } from './preview'
 import { EyeIcon } from './widgeticons'
+import { pageAt } from '../lib/host'
 
 interface IntForm {
   index: number
@@ -162,9 +163,9 @@ export function SpacerPage({ spacerKey }: { spacerKey?: string }) {
     trimmedPreview !== '' &&
     previewMixed(
       { preview_url: trimmedPreview, kind: 'link', source: 'manual' },
-      window.location.hostname,
+      pageAt().hostname,
       pageSecure(),
-      window.location.origin,
+      pageAt().origin,
     )
   const isPreviewRefused = previewRefusedUrl !== null && previewRefusedUrl === trimmedPreview
 

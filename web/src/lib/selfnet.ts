@@ -1,4 +1,5 @@
 // Fork: links follow the address Hearth was opened through.
+import { apiPath, pageAt } from './host'
 //
 // Apps found on this machine keep the LAN address they were found at
 // (http://192.168.1.123:8081/). Opened through another address of the same
@@ -84,7 +85,7 @@ export function rehostFor(raw: string, pageHostname: string, secure: boolean, pa
 /** rehostUrl for this page (window.location) and the machine's addresses once known. */
 export function rehost(raw: string): string {
   if (typeof window === 'undefined') return raw
-  return rehostUrl(raw, window.location, current)
+  return rehostUrl(raw, pageAt(), current)
 }
 
 /** Learn this machine's addresses (once, at start; gives up after `ms`). */
@@ -92,7 +93,7 @@ export async function loadSelfNet(ms = 1500): Promise<void> {
   const ctl = new AbortController()
   const t = setTimeout(() => ctl.abort(), ms)
   try {
-    const r = await fetch('/api/network', { cache: 'no-store', signal: ctl.signal })
+    const r = await fetch(apiPath('/api/network'), { cache: 'no-store', signal: ctl.signal })
     if (!r.ok) return
     const j = (await r.json()) as { hearth?: { lan_addresses?: string[]; listen?: string } }
     setSelfNet(selfNetOf(j.hearth?.lan_addresses ?? [], j.hearth?.listen ?? ''))

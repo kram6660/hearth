@@ -11,6 +11,7 @@ import { CodeIcon, CopyIcon, SlidersIcon } from './icons'
 import { lookSummary, modeLabel } from './look'
 import { Footnote, Lead, LeadRight, SectionHead } from './parts'
 import { nameHint, schemeName } from './shell'
+import { hostSrc } from '../lib/host'
 
 /**
  * 设置 › 通用: the home screen's name and favicon in one card, the way into
@@ -124,7 +125,7 @@ export function GeneralPage() {
           <div className="st-frow">
             <div className="st-lb">Favicon</div>
             <div className="st-icon-edit">
-              <span className="st-fav">{custom ? <img src={href} alt="" /> : <HearthLogo />}</span>
+              <span className="st-fav">{custom ? <img src={hostSrc(href)} alt="" /> : <HearthLogo />}</span>
               <div className="st-tx">
                 <div className="st-tt">
                   <span className="st-nm">{custom ? '自定义图标' : 'Hearth 图标'}</span>

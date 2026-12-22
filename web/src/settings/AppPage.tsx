@@ -53,6 +53,7 @@ import { PreviewSection } from './PreviewSection'
 import { previewRefused, regionAddress, supportsPreview, type PreviewSave } from './preview'
 import { kindOf, regionDecl, regionName, removeWidgetBody, removedWidgetText, sourceText } from './widgetrows'
 import { WidgetsSection } from './WidgetsSection'
+import { pageAt } from '../lib/host'
 
 // 设置 › 应用详情. The page keeps its own AppContext (the store holds only
 // state shared across screens) and refetches it on apps.changed. The outer
@@ -556,9 +557,9 @@ function AppPageBody({
 
   const layout = useStore((s) => s.layout)
   const phone = tierFor(useStore((s) => s.device.cls)) === 'phone'
-  const hostname = window.location.hostname
-  const origin = window.location.origin
-  const secure = window.location.protocol === 'https:'
+  const hostname = pageAt().hostname
+  const origin = pageAt().origin
+  const secure = pageAt().secure
   // The app's block on the board that is shown; the preview is opened on it.
   const blockKey = layout?.items.find((i) => i.kind === 'app' && i.app_id === appId)?.key ?? null
   const apply = (next: HomeApp): void => setCtx((c) => (c !== null && c.app.id === appId ? { ...c, app: next } : c))

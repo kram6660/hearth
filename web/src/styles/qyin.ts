@@ -74,6 +74,10 @@ function loadVisible(src: string): Promise<HTMLImageElement | null> {
 // Homepage dashboard uses, see /api/wallpaper/source), else /api/wallpaper.
 // A source without CORS is still shown, as Homepage does; the engine cannot
 // read its pixels, so the glass falls back to the browser's live backdrop blur.
+const CORS_KEY = 'hearth-wall-cors'
+/** How long the page stays dark waiting for the wallpaper before it shows anyway. */
+const REVEAL_WAIT_MS = 5000
+
 async function ensureWall(): Promise<HTMLImageElement> {
   if (wall?.isConnected) return wall
   let img: HTMLImageElement | null = null
@@ -84,7 +88,12 @@ async function ensureWall(): Promise<HTMLImageElement> {
   } catch { /* no source */ }
   if (url) {
     const fresh = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now()
-    const readable = await loadReadable(fresh, true)
+    // A source that refused CORS once is not asked for it again: that try
+    // costs a whole download before the image can be shown.
+    let cors = true
+    try { cors = localStorage.getItem(CORS_KEY) !== '0' } catch { /* private mode */ }
+    const readable = cors ? await loadReadable(fresh, true) : null
+    if (cors && !readable) try { localStorage.setItem(CORS_KEY, '0') } catch { /* private mode */ }
     const visible = readable ? null : await loadVisible(fresh)
     const choice = chooseWall(true, !!readable, !!visible)
     img = choice === 'source-readable' ? readable : choice === 'source-visible' ? visible : null
@@ -153,16 +162,24 @@ export function mountGlass(el: Element, kind: Kind, role: Role): () => void {
 /** Tell the engine a React-controlled value changed (switch/slider). */
 export function syncGlass(el: Element): void { mounted.get(el)?.sync?.() }
 
+function reveal(on: boolean): void {
+  const root = document.documentElement.classList
+  if (on) { root.add('qg-on'); root.remove('qg-off') } else if (!root.contains('qg-on')) root.add('qg-off')
+  root.add('qg-shown')
+}
+
 export async function installQyin(): Promise<void> {
-  try { await import('../vendor/qyin-liquid-glass.js') } catch (e) { console.warn('liquid glass unavailable', e); readyResolve(null); return }
+  const late = setTimeout(() => reveal(false), REVEAL_WAIT_MS)
+  try { await import('../vendor/qyin-liquid-glass.js') } catch (e) { console.warn('liquid glass unavailable', e); clearTimeout(late); reveal(false); readyResolve(null); return }
   const Q = window.QyinGlass
-  if (!Q) { readyResolve(null); return }
+  if (!Q) { clearTimeout(late); reveal(false); readyResolve(null); return }
   engine = Q
   Q.holdsFocus = domHoldsFocus
   const bg = await ensureWall()
   await bg.decode().catch(() => undefined)
   Q.configure({ backdrop: bg, theme: 'dark', quality: getTune().quality })
-  document.documentElement.classList.add('qg-on')
+  clearTimeout(late)
+  reveal(true)
   readyResolve(Q)
 
   // React rewrites className (e.g. toggling .sel) and drops the engine's qg-*

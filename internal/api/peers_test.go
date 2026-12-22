@@ -53,3 +53,40 @@ func TestSelfIndex(t *testing.T) {
 		t.Fatalf("got %d", got)
 	}
 }
+
+func TestGatewayTarget(t *testing.T) {
+	peers := ParsePeers("A=http://10.0.0.1:7700,B=http://10.0.0.2:7700")
+	u, ok := gatewayTarget(peers, "B", "/api/ui/apps")
+	if !ok || u.String() != "http://10.0.0.2:7700/api/ui/apps" {
+		t.Fatalf("got %v %v", u, ok)
+	}
+	for _, c := range []struct{ name, rest string }{{"C", "/api/x"}, {"A", "/w/x"}, {"A", "/"}, {"A", "/api/../x"}, {"A", "/apix"}} {
+		if _, ok := gatewayTarget(peers, c.name, c.rest); ok {
+			t.Fatalf("%v should be refused", c)
+		}
+	}
+}
+
+// Property: a forwarded request always lands on a configured peer's host,
+// under /api/, with no way out through dot segments.
+func TestGatewayTargetProperty(t *testing.T) {
+	r := rand.New(rand.NewSource(20261222))
+	peers := ParsePeers("A=http://10.0.0.1:7700,B=http://10.0.0.2:7700")
+	hosts := map[string]bool{"10.0.0.1:7700": true, "10.0.0.2:7700": true}
+	segs := []string{"api", "ui", "apps", "..", ".", "w", "events", "x%2F..", ""}
+	for i := 0; i < 1000; i++ {
+		var parts []string
+		for j := r.Intn(5); j >= 0; j-- {
+			parts = append(parts, segs[r.Intn(len(segs))])
+		}
+		rest := "/" + strings.Join(parts, "/")
+		name := []string{"A", "B", "C"}[r.Intn(3)]
+		u, ok := gatewayTarget(peers, name, rest)
+		if !ok {
+			continue
+		}
+		if !hosts[u.Host] || !strings.HasPrefix(u.Path, "/api/") || strings.Contains(u.Path, "/../") || strings.HasSuffix(u.Path, "/..") {
+			t.Fatalf("bad target %v for %s %s", u, name, rest)
+		}
+	}
+}

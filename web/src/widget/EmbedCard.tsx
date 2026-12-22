@@ -9,6 +9,7 @@ import { FrameStrip } from './FrameStrip'
 import { nextRefreshDelayMs, refreshDelayMs } from './refresh'
 import { useVisible } from './useVisible'
 import './embed-card.css'
+import { pageAt } from '../lib/host'
 
 // A page region on the board: the crop of someone else's page that was framed
 // for this size, as the picker's live view shows it (CropFrame), with the
@@ -45,7 +46,7 @@ export function EmbedCard({ app, decl, size, crop, blockKey, editing }: EmbedCar
   const { active } = useVisible(box)
   const [attempt, setAttempt] = useState(0)
   const url = decl.embed?.url ?? ''
-  const target = resolveEmbed(app, url, window.location.hostname, pageSecure(), decl.embed?.remote_url, window.location.origin)
+  const target = resolveEmbed(app, url, pageAt().hostname, pageSecure(), decl.embed?.remote_url, pageAt().origin)
   const verdict = useEmbedVerdict(
     app.id,
     decl.name,

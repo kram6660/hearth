@@ -42,6 +42,7 @@ import {
 import { addFromLibrary, purgeAppFromSession } from './session'
 import './edit.css'
 import './add.css'
+import { pageAt } from '../lib/host'
 
 // 「添加应用」, the panel of edit mode, on the design of the settings sample:
 // the two discovery groups first, then 我的应用, 官方, the two spacer sizes
@@ -656,7 +657,7 @@ function UnadoptedEntries({ target }: { target: { kind: 'candidate'; c: Candidat
     : sourceLine(appSource(target.app))
   const address = isCand
     ? candidateAddress(target.c)
-    : libraryAppAddress(target.app, window.location.hostname, window.location.protocol === 'https:', window.location.origin)
+    : libraryAppAddress(target.app, pageAt().hostname, pageAt().secure, pageAt().origin)
   return (
     <>
       <MenuHead icon={icon} name={name} detail={detail} />
@@ -719,7 +720,7 @@ function CandidateEntries({ c }: { c: Candidate }) {
  * 应用设置…, 复制地址, and 删除 (for non-builtin apps, after confirmation).
  */
 function AppEntries({ app, onAskDelete }: { app: HomeApp; onAskDelete?: () => void }) {
-  const address = libraryAppAddress(app, window.location.hostname, window.location.protocol === 'https:', window.location.origin)
+  const address = libraryAppAddress(app, pageAt().hostname, pageAt().secure, pageAt().origin)
   return (
     <>
       <MenuHead icon={app.icon} name={app.name} detail={app.kind === 'builtin' ? '官方应用' : sourceLine(appSource(app))} />

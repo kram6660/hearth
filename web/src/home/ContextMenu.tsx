@@ -13,6 +13,7 @@ import { getState, openSettings, setLayout, setUI, showToast, useStore } from '.
 import { closeMenu, openPreview } from './keyboard'
 import { placeMenu, wrapIndex } from './nav'
 import './overlay.css'
+import { pageAt } from '../lib/host'
 
 /** How long the undo toast of a removal stays (visual direction §10.3: 10 s). */
 const UNDO_MS = 10_000
@@ -310,7 +311,7 @@ function AppMenu({ x, y, item, app }: { x: number; y: number; item: LayoutItem; 
 
   // The address a click opens, as this page would open it (a link's own
   // address, an app's tailnet address, or its LAN access port).
-  const target = resolveOpenTarget(app, window.location.hostname, window.location.protocol === 'https:', window.location.origin)
+  const target = resolveOpenTarget(app, pageAt().hostname, pageAt().secure, pageAt().origin)
   const address = 'url' in target ? target.url : ''
   const status = app.health === 'up' ? '运行中' : app.health === 'down' ? '已停止' : ''
   const sizes = SIZES.filter((s) => !(phone && s === 'xl'))

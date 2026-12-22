@@ -15,6 +15,7 @@ import { syncDevice } from './app/device'
 import './styles/safe-area.css'
 import './styles/glass.css'
 import { loadSelfNet } from './lib/selfnet'
+import { hostBase, saveHost, savedHost, setActiveHost } from './lib/host'
 import { installQyin } from './styles/qyin'
 import { installTheme } from './design/theme'
 import { getState, subscribe } from './state/store'
@@ -70,6 +71,18 @@ function trackGlassLight(): void {
   }, { passive: true })
 }
 
+async function restoreHost(): Promise<void> {
+  const h = savedHost()
+  if (!h) return
+  const ctl = new AbortController()
+  const t = setTimeout(() => ctl.abort(), 1500)
+  try {
+    const r = await fetch(`${hostBase(h)}/api/version`, { cache: 'no-store', signal: ctl.signal })
+    if (r.ok) { setActiveHost(h); return }
+  } catch { /* offline */ } finally { clearTimeout(t) }
+  saveHost(null)
+}
+
 async function main(): Promise<void> {
   syncGlass()
   trackGlassLight()
@@ -91,6 +104,8 @@ async function main(): Promise<void> {
   syncDevice()
   // Which addresses are this machine's, so its links follow the address the
   // page came in on (lib/selfnet.ts). Not in the mock, which has no network.
+  // The host shown last time on this address (multi-host tabs), if it answers.
+  if (import.meta.env.VITE_MOCK !== '1') await restoreHost()
   if (import.meta.env.VITE_MOCK !== '1') await loadSelfNet()
   createRoot(document.getElementById('root') as HTMLElement).render(
     <StrictMode>

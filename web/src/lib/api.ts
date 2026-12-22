@@ -47,6 +47,7 @@ import type {
   WriteResult,
 } from './types'
 import { normalizeHomeApp } from './decl'
+import { apiPath } from './host'
 
 /** An error response from Hearth: {code, message, fix_hint} plus the HTTP status. */
 export class ApiError extends Error implements HerrError {
@@ -95,7 +96,7 @@ export function parseErrorBody(status: number, text: string): HerrError {
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response
   try {
-    res = await fetch(path, {
+    res = await fetch(apiPath(path), {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -116,7 +117,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 async function requestText(method: string, path: string): Promise<string> {
   let res: Response
   try {
-    res = await fetch(path, { method })
+    res = await fetch(apiPath(path), { method })
   } catch (e) {
     throw new ApiError(0, {
       code: 'network_error',

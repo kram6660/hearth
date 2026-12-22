@@ -11,17 +11,19 @@ const peersGen = (r: Rng): Peer[] => {
 const statusGen = (r: Rng): Record<string, PeerStatus> => Object.fromEntries(HOSTS.filter(() => gen.bool()(r)).map((u) => [u, gen.pick(['online', 'offline', 'checking'] as const)(r)]))
 
 test('hostTabs: at most one current tab, which is never disabled; others disabled exactly when offline', () => {
-  forAll('tabs', (r) => ({ peers: peersGen(r), self: gen.int(-2, 5)(r), origin: gen.pick([...HOSTS.map((h) => h.slice(0, -1)), 'http://x:1'])(r), status: statusGen(r) }), ({ peers, self, origin, status }) => {
-    const tabs = hostTabs(peers, self, origin, status)
+  forAll('tabs', (r) => ({ peers: peersGen(r), self: gen.int(-2, 5)(r), origin: gen.pick([...HOSTS.map((h) => h.slice(0, -1)), 'http://x:1'])(r), status: statusGen(r), active: gen.pick([null, 'H0', 'H2', 'nope'] as const)(r) }), ({ peers, self, origin, status, active }) => {
+    const tabs = hostTabs(peers, self, origin, status, active)
     if (peers.length < 2) { assert.equal(tabs.length, 0); return }
     assert.deepEqual(tabs.map((t) => t.url), peers.map((p) => p.url))
     const cur = tabs.filter((t) => t.current)
     assert.ok(cur.length <= 1)
     for (const t of tabs) {
-      if (t.current) { assert.equal(t.disabled, false); assert.equal(t.status, 'online') }
+      if (t.current) assert.equal(t.disabled, false)
       else assert.equal(t.disabled, status[t.url] === 'offline')
     }
-    if (self >= 0 && self < peers.length) assert.equal(tabs[self].current, true)
+    const ai = active === null ? -1 : peers.findIndex((p) => p.name === active)
+    if (ai >= 0) assert.equal(tabs[ai].current, true)
+    else if (self >= 0 && self < peers.length) assert.equal(tabs[self].current, true)
     else {
       const byOrigin = peers.findIndex((p) => p.url.slice(0, -1) === origin)
       assert.equal(cur.length, byOrigin >= 0 ? 1 : 0)

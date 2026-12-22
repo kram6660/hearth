@@ -1,5 +1,6 @@
 import { rehostFor } from './selfnet'
 import type { HomeApp } from './types'
+import { pageAt } from './host'
 
 /** Said (as a toast, or on a preview card) of an app that has no address this page can open. */
 export const NO_ADDRESS_MESSAGE = '这个应用没有可以打开的地址'
@@ -175,7 +176,7 @@ export function openApp(app: HomeApp, notify: (message: string) => void): void {
 
 /** Opens the app in a new tab, merging a notification's subpath/query when present. */
 export function openAppWithUrl(app: HomeApp, itemUrl: string | undefined, notify: (message: string) => void): void {
-  const t = resolveOpenTarget(app, window.location.hostname, window.location.protocol === 'https:', window.location.origin)
+  const t = resolveOpenTarget(app, pageAt().hostname, pageAt().secure, pageAt().origin)
   if ('url' in t) window.open(mergeAppSubpath(t.url, itemUrl), '_blank', 'noopener,noreferrer')
   else notify(t.reason)
 }

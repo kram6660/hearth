@@ -11,6 +11,7 @@ import { AppCard } from './AppCard'
 import { useBoardGeometry, useViewportHeight, useViewportWidth } from './geometry'
 import { anchorMotion, previewScale } from './nav'
 import './overlay.css'
+import { pageAt } from '../lib/host'
 
 // Used when the board is not mounted (nothing to measure): a typical desktop cell.
 const FALLBACK_CELL = 100
@@ -154,7 +155,7 @@ function PreviewBody({
   // The address is left as it is: on a page opened over HTTP it does load; the
   // app's settings page deletes it when the field is saved again
   // (settings/preview.ts previewUrlSave).
-  const mixed = previewMixed(app, window.location.hostname, pageSecure(), window.location.origin)
+  const mixed = previewMixed(app, pageAt().hostname, pageSecure(), pageAt().origin)
   const of = previewOf(mixed ? { ...app, preview_url: '' } : app, phone)
   useEffect(() => {
     if (mixed) showToast(MIXED_PREVIEW_TEXT)

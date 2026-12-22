@@ -1,6 +1,7 @@
 import { lanAddress, resolveOpenTarget } from './open'
 import type { EmbedCheck, HomeApp } from './types'
 import { rehostFor } from './selfnet'
+import { pageAt } from './host'
 
 // What an embedded page is to the home screen: which address it loads from
 // on this page, what it may do inside its frame, and what the server's look
@@ -76,7 +77,7 @@ function resolveEmbedRaw(
 ): EmbedTarget {
   let u: URL
   if (url.startsWith('/w/')) {
-    const base = pageOrigin || (typeof window !== 'undefined' ? window.location.origin : `${secure ? 'https' : 'http'}://${pageHostname}`)
+    const base = pageOrigin || (typeof window !== 'undefined' ? pageAt().origin : `${secure ? 'https' : 'http'}://${pageHostname}`)
     try {
       u = new URL(url, base)
       return { kind: 'url', url: u.href, via: 'declared' }

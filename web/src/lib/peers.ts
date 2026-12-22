@@ -11,18 +11,20 @@ const originOf = (u: string): string => {
 }
 
 /**
- * The tabs: every peer in order; the current one is the server's own entry
- * (`self`), else the one this page was opened at. The current host is always
- * online and never disabled; any other host is disabled exactly while it is
- * offline. With fewer than two peers there are no tabs.
+ * The tabs: every peer in order; the current one is the host being shown
+ * (`active`, by name), else the server's own entry (`self`), else the one this
+ * page was opened at. The current tab is never disabled; any other host is
+ * disabled exactly while it is offline. With fewer than two peers there are
+ * no tabs.
  */
-export function hostTabs(peers: Peer[], self: number, pageOrigin: string, status: Record<string, PeerStatus>): HostTab[] {
+export function hostTabs(peers: Peer[], self: number, pageOrigin: string, status: Record<string, PeerStatus>, active: string | null = null): HostTab[] {
   if (peers.length < 2) return []
-  let cur = Number.isInteger(self) && self >= 0 && self < peers.length ? self : -1
+  let cur = active === null ? -1 : peers.findIndex((p) => p.name === active)
+  if (cur < 0) cur = Number.isInteger(self) && self >= 0 && self < peers.length ? self : -1
   if (cur < 0) cur = peers.findIndex((p) => originOf(p.url) === pageOrigin)
   return peers.map((p, i) => {
     const current = i === cur
-    const st: PeerStatus = current ? 'online' : (status[p.url] ?? 'checking')
+    const st: PeerStatus = status[p.url] ?? (current ? 'online' : 'checking')
     return { name: p.name, url: p.url, current, disabled: !current && st === 'offline', status: st }
   })
 }

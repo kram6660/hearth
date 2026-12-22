@@ -10,6 +10,7 @@ import { HEALTH_TEXT, HEALTH_TONE, HearthLogo } from './Topbar'
 import { BellIcon, GearIcon, SearchIcon, SparkleTilesIcon } from './icons'
 import { searchHomeApps } from './search'
 import './rail.css'
+import { hostSrc } from '../lib/host'
 
 /**
  * The shortcut strip along the cut-out side of a phone held sideways.
@@ -43,7 +44,7 @@ export function EdgeRail() {
     <nav className="rail" data-side={rail} aria-label="快捷入口">
       <div className="rail-group" data-rail-group="top">
         <span className="rail-brand" title={name} aria-label={name}>
-          {customFavicon ? <img src={faviconHref} alt="" /> : <HearthLogo size={20} />}
+          {customFavicon ? <img src={hostSrc(faviconHref)} alt="" /> : <HearthLogo size={20} />}
         </span>
         <button type="button" className="ib" data-search-toggle aria-label="搜索主屏上的应用" title="搜索" onClick={openSearch}>
           <SearchIcon />

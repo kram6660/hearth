@@ -1,0 +1,96 @@
+// Fork: which Hearth host the page is showing (multi-host tabs).
+//
+// The page always talks to the host it was opened at. Another host's API is
+// reached through this one at /h/{name}/api/... (internal/api/gateway.go),
+// so switching hosts never reloads the page: only the data changes. Links and
+// widget frames, which the browser opens itself, go to that host's own
+// address (its HEARTH_PEERS URL).
+
+export interface HostRef { name: string; url: string }
+
+export interface PageAtHost {
+  hostname: string
+  port: string
+  protocol: string
+  origin: string
+  secure: boolean
+}
+
+let active: HostRef | null = null
+const listeners = new Set<(h: HostRef | null) => void>()
+
+/** The gateway prefix for a host ("" for the page's own host). */
+export function hostBase(h: HostRef | null): string {
+  return h ? `/h/${encodeURIComponent(h.name)}` : ''
+}
+
+/** A path on the page's own host as seen for host `h`: only /api/ paths move. */
+export function apiPathFor(h: HostRef | null, path: string): string {
+  if (!h || !path.startsWith('/api/')) return path
+  return hostBase(h) + path
+}
+
+/** Where a host's own pages are, as a location-like object. */
+export function pageAtFor(h: HostRef | null, loc: { hostname: string; port: string; protocol: string; origin: string }): PageAtHost {
+  if (h) {
+    try {
+      const u = new URL(h.url)
+      return { hostname: u.hostname.replace(/^\[|\]$/g, ''), port: u.port, protocol: u.protocol, origin: u.origin, secure: u.protocol === 'https:' }
+    } catch { /* fall through to the page */ }
+  }
+  return { hostname: loc.hostname, port: loc.port, protocol: loc.protocol, origin: loc.origin, secure: loc.protocol === 'https:' }
+}
+
+/** The host being shown; null means the one the page was opened at. */
+export function activeHost(): HostRef | null { return active }
+
+export function apiPath(path: string): string { return apiPathFor(active, path) }
+
+export function pageAt(): PageAtHost {
+  const loc = typeof window === 'undefined'
+    ? { hostname: 'localhost', port: '', protocol: 'http:', origin: 'http://localhost' }
+    : window.location
+  return pageAtFor(active, loc)
+}
+
+export function setActiveHost(h: HostRef | null): void {
+  if ((h?.name ?? null) === (active?.name ?? null) && (h?.url ?? null) === (active?.url ?? null)) return
+  active = h
+  for (const fn of [...listeners]) fn(h)
+}
+
+export function onHostChange(fn: (h: HostRef | null) => void): () => void {
+  listeners.add(fn)
+  return () => { listeners.delete(fn) }
+}
+
+const KEY = 'hearth-host'
+
+/** The host chosen last time on this page's origin, if any. */
+export function savedHost(): HostRef | null {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return null
+    const j = JSON.parse(raw) as Partial<HostRef>
+    return typeof j.name === 'string' && typeof j.url === 'string' ? { name: j.name, url: j.url } : null
+  } catch { return null }
+}
+
+export function saveHost(h: HostRef | null): void {
+  try {
+    if (h) localStorage.setItem(KEY, JSON.stringify(h))
+    else localStorage.removeItem(KEY)
+  } catch { /* private mode */ }
+}
+
+/** An image or file address from a host's data, as this page loads it. */
+export function hostSrc<T extends string | undefined | null>(src: T): T {
+  if (typeof src !== 'string' || !active || !src.startsWith('/api/')) return src
+  return apiPath(src) as T
+}
+
+/** A page the browser frames or opens itself (/w/..., /apps/...): on the shown host's own address. */
+export function hostPage(path: string): string {
+  if (!active || !path.startsWith('/')) return path
+  return pageAt().origin + path
+}

@@ -95,6 +95,7 @@ import { servesSize } from '../lib/widget'
 import { showToast } from '../state/store'
 import { CropFrame } from './CropFrame'
 import './picker.css'
+import { pageAt } from '../lib/host'
 
 // The picker: where on an app's page the region of a size lies. In locked
 // mode the selection has the proportion of that size's card (without its time
@@ -207,9 +208,9 @@ export function Picker({ ref, app, size: first, sizes, url, phone, onSaved, onCl
   const geo = useBoardGeometry()
   const cell = geo.cell || FALLBACK_CELL
   const gap = geo.cell ? geo.gap : FALLBACK_GAP
-  const hostname = window.location.hostname
-  const secure = window.location.protocol === 'https:'
-  const pageOrigin = window.location.origin
+  const hostname = pageAt().hostname
+  const secure = pageAt().secure
+  const pageOrigin = pageAt().origin
   const mock = typeof window.__hearthMockEmbed === 'function' ? window.__hearthMockEmbed : undefined
 
   const prefersDark = usePrefersDark()

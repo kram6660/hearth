@@ -27,6 +27,7 @@ import {
   type Pill,
 } from './network'
 import './network.css'
+import { pageAt } from '../lib/host'
 
 // How often the page reads the state again while it is open: as often as
 // hearth serve reconciles the tailnet entries.
@@ -105,8 +106,9 @@ function Fix({ command, onCopy }: { command: string; onCopy: (text: string, labe
 
 /** Where this page is open: the address bar. */
 function pageOrigin(): PageOrigin {
-  const { hostname, host, protocol } = window.location
-  return { hostname, host, secure: protocol === 'https:' }
+  const p = pageAt()
+  const host = p.hostname.includes(':') ? `[${p.hostname}]${p.port ? ':' + p.port : ''}` : `${p.hostname}${p.port ? ':' + p.port : ''}`
+  return { hostname: p.hostname, host, secure: p.secure }
 }
 
 /** "链接 · 发现采纳" for a link, the kind for everything else. */
