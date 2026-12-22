@@ -73,7 +73,7 @@ async function main(): Promise<void> {
   syncGlass()
   trackGlassLight()
   if (document.documentElement.dataset.glass !== undefined) {
-    const go = (): void => { installNord(); installClock() }
+    const go = (): void => { installClock(); void installNord().catch((e) => console.warn(e)) }
     if (document.body) go()
     else document.addEventListener('DOMContentLoaded', go, { once: true })
   }

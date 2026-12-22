@@ -3,7 +3,6 @@
 // refraction profile, Fresnel edge reflection, two lit corners, baked
 // nine-slice maps (no per-size recompute). Chromium refracts; other engines
 // keep the frosted CSS of glass.css.
-import '../vendor/nordify-liquid-glass.js'
 
 interface Glass { destroy(): void }
 interface NordGlassAPI {
@@ -19,7 +18,9 @@ const RULES: Array<[string, Record<string, unknown>]> = [
   ['.top .tb', { rim: 1.3, blur: 2, reflect: true }],             // the capsule
 ]
 
-export function installNord(): void {
+export async function installNord(): Promise<void> {
+  // Loaded on its own: if the library fails in some browser, the page still draws (frosted).
+  try { await import('../vendor/nordify-liquid-glass.js') } catch (e) { console.warn('liquid glass unavailable', e) }
   const G = window.NordGlass
   const refract = !!(G && G.supportsRefraction && typeof G.createLiquidGlass === 'function')
   document.documentElement.classList.toggle('lg-refract', refract)

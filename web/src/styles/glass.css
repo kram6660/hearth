@@ -19,7 +19,6 @@
 :root[data-glass] {
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --spring-soft: cubic-bezier(.22, 1.2, .36, 1);
-  background: #07080c; /* allow-color: behind the wallpaper */
   color-scheme: dark;
 }
 :root[data-glass] body {
@@ -57,16 +56,16 @@
 }
 
 /* --------------------------------------------------------------- wallpaper */
-:root[data-glass] body::before {
-  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background: #07080c url(/api/wallpaper) center / cover no-repeat; /* allow-color */
-}
-:root[data-glass] body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+/* Painted on the root element itself (it becomes the canvas background), with
+   the vignette as extra layers: nothing can stack above or below it wrongly. */
+:root[data-glass] {
   background:
-    linear-gradient(180deg, rgb(0 0 0 / .42) 0, rgb(0 0 0 / 0) 200px),      /* allow-color */
-    radial-gradient(130% 95% at 50% 35%, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / .40) 100%), /* allow-color */
-    rgb(6 8 14 / .10); /* allow-color */
+    linear-gradient(180deg, rgb(0 0 0 / .42) 0, rgb(0 0 0 / 0) 200px),                 /* allow-color */
+    radial-gradient(130% 95% at 50% 35%, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / .40) 100%),   /* allow-color */
+    linear-gradient(rgb(6 8 14 / .10), rgb(6 8 14 / .10)),                             /* allow-color */
+    url(/api/wallpaper) center / cover no-repeat,
+    #07080c; /* allow-color */
+  background-attachment: fixed;
 }
 :root[data-glass] .app { background: transparent; }
 /* The horizontal scroller's fade mask is a backdrop root: tiles could not see the wallpaper. */
