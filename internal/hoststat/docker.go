@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"syscall"
@@ -71,7 +72,7 @@ func (r *reader) containers(ctx context.Context) {
 		case r.cgroup2 == "":
 			ct.MemoryUnavailable = "cgroup v2 is not mounted (cgroup v1 is not supported)"
 		default:
-			ct.Memory, ct.MemoryUnavailable = cgroupMemory(r.c.file(r.cgroup2), ct.ID)
+			ct.Memory, ct.MemoryUnavailable = cgroupMemory(dockerCgroupRoot(r.c.file(r.cgroup2)), ct.ID)
 		}
 	}
 	r.f.Containers = &Containers{List: list}
@@ -158,4 +159,16 @@ func parseDockerList(body []byte) ([]Container, error) {
 	}
 	slices.SortFunc(out, func(a, b Container) int { return strings.Compare(a.Name, b.Name) })
 	return out, nil
+}
+
+// dockerCgroupRoot is where the Docker daemon's cgroups are (fork): the cgroup
+// v2 root, or a part of it when HEARTH_DOCKER_CGROUP names one, for a daemon
+// in a container whose cgroups sit below it ("lxc/101/ns" for Docker inside
+// Proxmox LXC 101, reached through HEARTH_DOCKER_SOCKET).
+func dockerCgroupRoot(root string) string {
+	sub := strings.Trim(os.Getenv("HEARTH_DOCKER_CGROUP"), "/")
+	if sub == "" || strings.Contains(sub, "..") {
+		return root
+	}
+	return filepath.Join(root, sub)
 }
