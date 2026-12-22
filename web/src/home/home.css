@@ -252,5 +252,6 @@ html:has(.home[data-flow=horizontal]) { overscroll-behavior-y: none; }
 .host-track { position: relative; overflow-x: clip; }
 .home[data-flow=horizontal] .host-track { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .home[data-flow=horizontal] .host-pane[data-current] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.host-pane:not([data-current]) { position: absolute; inset: 0 0 auto 0; pointer-events: none; opacity: 0; }
+.host-pane:not([data-current]) { position: absolute; inset: 0 0 auto 0; pointer-events: none; opacity: 0; max-height: 100lvh; overflow: hidden; }
+/* (max-height: a hidden pane taller than the shown one must not make the page scroll further.) */
 .home[data-flow=horizontal] .host-pane:not([data-current]) { bottom: 0; display: flex; flex-direction: column; }
