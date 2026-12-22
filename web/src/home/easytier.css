@@ -5,8 +5,10 @@
 .et-btn[data-state=down] .et-dot { background: var(--bad); }
 .et-btn .et-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 18px; text-align: center; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
 :root[data-glass]:not(.qg-on) .et-btn { background: var(--card-2); }
+.et-btn .et-s { display: none; }
+@media (max-width: 520px) { .et-btn .et-l { display: none; } .et-btn .et-s { display: inline; } }
 
-.et-pop { position: fixed; z-index: 30; top: 72px; left: 50%; translate: -50% 0; width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 96px); display: flex; flex-direction: column; border-radius: 22px; background: var(--menu); border: 1px solid var(--line-2); box-shadow: var(--shadow-lift); color: var(--t1); font-size: 13px; animation: pn-in .16s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+.et-pop { position: fixed; z-index: 30; top: 72px; left: 50%; translate: -50% 0; width: min(1180px, calc(100vw - 24px)); max-height: calc(100vh - 96px); display: flex; flex-direction: column; border-radius: 22px; background: var(--menu); border: 1px solid var(--line-2); box-shadow: var(--shadow-lift); color: var(--t1); font-size: 13px; animation: pn-in .16s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
 .et-pop .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .et-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 10px; flex-wrap: wrap; }
 .et-title { display: flex; align-items: center; gap: 10px; }
@@ -24,7 +26,7 @@
 .et-table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .et-table th { position: sticky; top: 0; z-index: 1; text-align: left; font-size: 11px; font-weight: 600; color: var(--t3); padding: 8px 8px; white-space: nowrap; background: var(--menu); }
 :root[data-glass] .et-table th { background: color-mix(in srgb, #07080c 55%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } /* allow-color */
-.et-table td { padding: 9px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
+.et-table td { padding: 9px 7px; border-top: 1px solid var(--line); white-space: nowrap; }
 .et-table .r { text-align: right; }
 .et-table tr.local td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .et-table tbody tr:hover td { background: color-mix(in srgb, var(--t1) 6%, transparent); }
@@ -55,6 +57,4 @@
   .et-table td::before { content: attr(data-l); display: block; font-size: 10px; color: var(--t3); font-family: var(--font); }
   .et-table td[data-l=主机名] { grid-column: span 2; }
   .et-btn { padding: 0 10px; margin-left: 6px; }
-  .et-btn > span[data-qg-text]:not(.et-n) { display: none; }
-  .et-btn::after { content: 'ET'; font-size: 12px; }
 }

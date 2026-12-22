@@ -63,6 +63,19 @@ type EtState struct {
 
 var natNames = map[int]string{0: "Unknown", 1: "OpenInternet", 2: "NoPAT", 3: "FullCone", 4: "Restricted", 5: "PortRestricted", 6: "Symmetric", 7: "SymUdpFirewall", 8: "SymmetricEasyInc", 9: "SymmetricEasyDec"}
 
+// natOf reads udp_nat_type, a number before EasyTier 2.7 and its name since.
+func natOf(raw json.RawMessage) string {
+	var n int
+	if json.Unmarshal(raw, &n) == nil {
+		return NATName(n)
+	}
+	var s string
+	if json.Unmarshal(raw, &s) == nil && s != "" {
+		return s
+	}
+	return "Unknown"
+}
+
 // NATName names an EasyTier udp_nat_type number.
 func NATName(n int) string {
 	if s, ok := natNames[n]; ok {
@@ -92,8 +105,8 @@ func ParseEtNode(raw []byte) (*EtNode, error) {
 		Listeners  []string    `json:"listeners"`
 		ProxyCIDRs []string    `json:"proxy_cidrs"`
 		Stun       struct {
-			UDP      int      `json:"udp_nat_type"`
-			PublicIP []string `json:"public_ip"`
+			UDP      json.RawMessage `json:"udp_nat_type"`
+			PublicIP []string        `json:"public_ip"`
 		} `json:"stun_info"`
 	}
 	if err := json.Unmarshal(raw, &n); err != nil {
@@ -101,7 +114,7 @@ func ParseEtNode(raw []byte) (*EtNode, error) {
 	}
 	out := &EtNode{
 		Hostname: n.Hostname, IPv4: n.IPv4, Version: n.Version, PeerID: n.PeerID.String(),
-		Network: NetworkName(n.Config), NAT: NATName(n.Stun.UDP),
+		Network: NetworkName(n.Config), NAT: natOf(n.Stun.UDP),
 		PublicIPs: nonNil(n.Stun.PublicIP), ProxyCIDRs: nonNil(n.ProxyCIDRs),
 	}
 	for _, l := range n.Listeners {

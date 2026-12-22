@@ -105,3 +105,10 @@ func TestNetworkNameOnly(t *testing.T) {
 		t.Fatal("nat")
 	}
 }
+
+func TestEtNodeNATStringForm(t *testing.T) {
+	n, err := ParseEtNode([]byte(`{"peer_id":1,"ipv4_addr":"10.0.0.5/24","hostname":"x","stun_info":{"udp_nat_type":"PortRestricted","public_ip":["1.2.3.4"]},"config":"network_name = \"m\"\nnetwork_secret = \"S\""}`))
+	if err != nil || n.NAT != "PortRestricted" || n.Network != "m" {
+		t.Fatalf("%v %+v", err, n)
+	}
+}

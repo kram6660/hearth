@@ -63,7 +63,8 @@ export function EasyTierButton() {
         onClick={() => setOpen((o) => !o)}
       >
         <i className="et-dot" aria-hidden="true" />
-        <span data-qg-text="">EasyTier</span>
+        <span className="et-l" data-qg-text="">EasyTier</span>
+        <span className="et-s" data-qg-text="">ET</span>
         {sum.online > 0 && <span className="et-n" data-qg-text="">{sum.online}</span>}
       </button>
       {open && (
