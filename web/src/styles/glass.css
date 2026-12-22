@@ -25,6 +25,9 @@
   --font: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
   --r: 24px;
+  --accent: #9dedda;               /* allow-color: 青音 mint */
+  --accent-ink: #0d2a26;           /* allow-color */
+  --qg-accent: #78dcd2;            /* allow-color */
   --t1: rgb(255 255 255 / .96);  /* allow-color: ink on glass */
   --t2: rgb(235 238 245 / .72);  /* allow-color */
   --t3: rgb(225 230 240 / .50);  /* allow-color */
@@ -99,12 +102,12 @@
 }
 :root[data-glass] .t.wgt { background: var(--g-read); }
 /* Sheen: light catches the upper third. */
-:root[data-glass]:not(.lg-refract) .t::before {
+:root[data-glass] .t:not(.qg-host)::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
   background: linear-gradient(170deg, rgb(255 255 255 / .16) 0%, rgb(255 255 255 / .03) 32%, rgb(255 255 255 / 0) 55%); /* allow-color */
 }
 /* Cursor light (macOS-style). Plain blending: a blend mode would make the tile an isolated group and hide the backdrop. */
-:root[data-glass]:not(.lg-refract) .t::after {
+:root[data-glass] .t:not(.qg-host)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, -50%), rgb(255 255 255 / .12), rgb(255 255 255 / 0) 62%); /* allow-color */
   opacity: 0; transition: opacity .3s ease;
@@ -131,30 +134,28 @@
 :root[data-glass] .icon.off .lbl { color: var(--t2); }
 :root[data-glass] .mg { border-radius: 26%; box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); } /* allow-color */
 
-/* ------------------------------------------- nordify liquid glass (Chromium) */
-/* The library draws the material (refraction, rim, lit corners, shadow) on
-   .lg-host and its .lg-cover sibling; the tile itself draws nothing. */
-:root[data-glass].lg-refract .t.lg-host,
-:root[data-glass].lg-refract .top .tb.lg-host {
-  background: transparent; box-shadow: none; border: 0;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
+/* -------------------------------------------- Qyin liquid glass (WebGL) */
+/* The engine paints each surface from the wallpaper <img> in a lens layer
+   inside the host; the host itself draws nothing. */
+:root[data-glass].qg-on { background: #07080c; } /* allow-color */
+:root[data-glass] .qg-wall { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: -2; pointer-events: none; user-select: none; }
+:root[data-glass] .qg-veil { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / .38) 0, rgb(0 0 0 / 0) 190px), radial-gradient(130% 95% at 50% 35%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .34) 100%); } /* allow-color */
+:root:not([data-glass]) .qg-wall, :root:not([data-glass]) .qg-veil { display: none; }
+:root[data-glass] .qg-host:is(.t, .tb, .menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu, .toast) {
+  background: transparent !important; border-color: transparent !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
-:root[data-glass].lg-refract .t.lg-host::after { display: none; }
-:root[data-glass].lg-refract .board .t.lg-host:hover,
-:root[data-glass].lg-refract .board .t.lg-host:active { transform: none; box-shadow: none; }
-/* Lift the whole slot, so the glass layers (siblings of the tile) move with it. */
-:root[data-glass].lg-refract .board .slot { transition: transform .2s var(--ease), width .26s var(--ease), height .26s var(--ease), translate .5s var(--spring); }
-:root[data-glass].lg-refract .board .slot:hover { translate: 0 -5px; z-index: 2; }  /* no `scale` here: it would also scale the slot's placement transform */
-:root[data-glass].lg-refract .board .slot:active { translate: 0 -1px; transition-duration: .14s; }
-/* Material tuning, as on the kram front end (dark): thin rim, quiet glints, a tint per role. */
-:root[data-glass] .lg-host, :root[data-glass] .lg-host + .lg-cover { --lg-rim-w: .5px; --lg-rim-fade: 1.6px; }
-:root[data-glass] .lg-host[data-lg-dark], :root[data-glass] .lg-host[data-lg-dark] + .lg-cover {
-  --lg-spec: .05; --lg-glint-sat: 1.5; --lg-glint-exp: 1.15; --lg-rim-sat: 1.1; --lg-rim-exp: .9;
-  --lg-underlay: 0; --lg-tint: rgba(16,17,20,.18); /* allow-color: clear glass */
+:root[data-glass] .qg-host.t::before, :root[data-glass] .qg-host.t::after,
+:root[data-glass] .qg-host.tb::before, :root[data-glass] .qg-host.tb::after { content: none !important; }
+:root[data-glass] .board .t.qg-host:hover, :root[data-glass] .board .t.qg-host:active { transform: none; }
+:root[data-glass] .qg-host .qg-lens { --qg-radius: inherit; }
+/* Panels and menus float over tiles, but the lens only sees the wallpaper:
+   a dark veil between lens and content keeps them readable. */
+:root[data-glass] .qg-host:is(.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .srch, .pvx-more-menu)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: rgb(14 16 22 / .52); /* allow-color */
 }
-:root[data-glass] .t.wgt.lg-host[data-lg-dark], :root[data-glass] .t.wgt.lg-host[data-lg-dark] + .lg-cover { --lg-tint: rgba(16,17,20,.55); } /* allow-color: reading glass */
-:root[data-glass] .lg-host > :not(.lg-layer):not(.lg-defs):not(.badge):not(.sdot) { position: relative; z-index: 1; }
-:root[data-glass] .lg-host > :is(.badge, .sdot) { z-index: 3; }
 
 /* --------------------------------------------------------- floating glass */
 :root[data-glass] :is(.menu, .bell, .st, .st-dlg, .ed-dlg, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu, .pk-dlg, .pk-modal, .toast) {
@@ -172,10 +173,12 @@
 :root[data-glass] .toast { border-radius: 999px; color: var(--t1); }
 :root[data-glass] .toast-copy, :root[data-glass] .toast u { color: var(--t1); }
 /* Floating layers grow from where they open, on a spring. */
-:root[data-glass] .menu { animation: lg-pop .42s var(--spring-soft); transform-origin: top left; }
-:root[data-glass] .bell { animation: lg-pop .42s var(--spring-soft); transform-origin: top right; }
+:root[data-glass]:not(.qg-on) .menu { animation: lg-pop .42s var(--spring-soft); transform-origin: top left; }
+:root[data-glass]:not(.qg-on) .bell { animation: lg-pop .42s var(--spring-soft); transform-origin: top right; }
 @keyframes lg-pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-:root[data-glass] .st { animation: lg-pop-c .45s var(--spring-soft); }
+:root[data-glass]:not(.qg-on) .st { animation: lg-pop-c .45s var(--spring-soft); }
+:root[data-glass].qg-on :is(.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal) { animation: lg-fade .22s ease-out; }
+@keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lg-pop-c { from { opacity: 0; transform: translate(-50%, -50%) scale(.94); } to { opacity: 1; transform: translate(-50%, -50%); } }
 /* Scrims dim and soften what is behind a dialog. */
 :root[data-glass] :is(.st-scrim, .pvx-scrim, .pk-scrim, .st-confirm) {
