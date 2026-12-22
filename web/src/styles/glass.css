@@ -227,10 +227,8 @@
 @keyframes lg-jiggle { from { rotate: -0.35deg; } to { rotate: 0.35deg; } }
 :root[data-glass] .app.editing .board .t:hover { animation-play-state: paused; }
 
-/* -------------------------------------------------- reduced transparency */
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-glass] body { --g-clear: rgb(30 32 42 / .92); --g-read: rgb(24 26 34 / .95); --menu: rgb(28 30 40 / .97); } /* allow-color */
-}
+/* Windows with "transparency effects" off reports prefers-reduced-transparency;
+   the glass stays on regardless (same call as the kram front end). */
 @media (prefers-reduced-motion: reduce) {
   :root[data-glass] .board .t:hover { transform: none; }
   :root[data-glass] .app.editing .board .t { animation: none; }

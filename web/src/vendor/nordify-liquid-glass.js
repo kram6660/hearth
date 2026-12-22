@@ -485,7 +485,7 @@
     }
     return map;
   }
-  var SVG_BACKDROP = typeof navigator !== "undefined" && "userAgentData" in navigator;
+  var SVG_BACKDROP = typeof navigator !== "undefined" && ("userAgentData" in navigator || /Chrom(e|ium)\//.test(navigator.userAgent));  /* Hearth fork: userAgentData is secure-context only, and Hearth is usually opened over plain http on the LAN */
   var supportsRefraction = SVG_BACKDROP;
   var anchorProbe;
   var anchorsFollowHost = () => {
