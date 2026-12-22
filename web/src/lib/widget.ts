@@ -14,7 +14,7 @@ import type {
   WidgetDecl,
   WidgetSize,
 } from './types'
-import { hostPage, pageAt } from './host'
+import { hostPage, hostPageFor, pageAt, type HostRef } from './host'
 
 // Pure helpers for app widget region pages. Rendering is in
 // src/widget/ (A6); this file only decides which page and which address.
@@ -81,11 +81,13 @@ export function frameSrc(
   themeVersion: number,
   tick: number,
   ctx?: 'preview',
+  host?: HostRef | null,
 ): string {
   const q = new URLSearchParams({ size, device, mode, v: String(themeVersion) })
   if (tick > 0) q.set('r', String(tick))
   if (ctx === 'preview') q.set('ctx', 'preview')
-  return hostPage(`/w/${encodeURIComponent(appId)}/${encodeURIComponent(name)}?${q.toString()}`)
+  const path = `/w/${encodeURIComponent(appId)}/${encodeURIComponent(name)}?${q.toString()}`
+  return host === undefined ? hostPage(path) : hostPageFor(host, path)
 }
 
 /**

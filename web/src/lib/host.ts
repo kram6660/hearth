@@ -6,7 +6,17 @@
 // widget frames, which the browser opens itself, go to that host's own
 // address (its HEARTH_PEERS URL).
 
+import { createContext, useContext, useSyncExternalStore } from 'react'
+
 export interface HostRef { name: string; url: string }
+
+/**
+ * Fork: which host a subtree draws. The page keeps one board per host mounted
+ * side by side (home/HostTrack.tsx); a board of a host that is not the one
+ * shown has its HostRef here (null: the page's own host), so its icons and
+ * widget frames load from that host. undefined: follow the shown host.
+ */
+export const HostScope = createContext<HostRef | null | undefined>(undefined)
 
 export interface PageAtHost {
   hostname: string
@@ -102,4 +112,34 @@ export function hostSrc<T extends string | undefined | null>(src: T): T {
 export function hostPage(path: string): string {
   if (!active || !path.startsWith('/')) return path
   return pageAt().origin + path
+}
+
+/** hostSrc for a given host. */
+export function hostSrcFor<T extends string | undefined | null>(h: HostRef | null, src: T): T {
+  if (typeof src !== 'string' || !h || !src.startsWith('/api/')) return src
+  return apiPathFor(h, src) as T
+}
+
+/** hostPage for a given host. */
+export function hostPageFor(h: HostRef | null, path: string): string {
+  if (!h || !path.startsWith('/')) return path
+  const loc = typeof window === 'undefined' ? { hostname: 'localhost', port: '', protocol: 'http:', origin: 'http://localhost' } : window.location
+  return pageAtFor(h, loc).origin + path
+}
+
+const subscribeActive = (fn: () => void): (() => void) => onHostChange(fn)
+const NONE = 'none'
+let activeKey = NONE
+let activeSnap: HostRef | null = null
+function snapActive(): HostRef | null {
+  const k = active ? `${active.name} ${active.url}` : NONE
+  if (k !== activeKey) { activeKey = k; activeSnap = active }
+  return activeSnap
+}
+
+/** The host the calling component draws: its scope's, else the shown one. */
+export function useDrawnHost(): HostRef | null {
+  const scoped = useContext(HostScope)
+  const shown = useSyncExternalStore(subscribeActive, snapActive, snapActive)
+  return scoped === undefined ? shown : scoped
 }

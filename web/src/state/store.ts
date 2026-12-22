@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react'
 import { useSyncExternalStore } from 'react'
 import type { DeviceState } from '../grid/device'
 import { ApiError, api } from '../lib/api'
@@ -235,8 +236,22 @@ export function subscribe(listener: () => void): () => void {
  * (===) between calls while the slice is unchanged: pick fields, never build
  * a new object or array inside it.
  */
+/**
+ * Fork: a board of a host that is not the one shown reads that host's data
+ * (and a quiet UI: no menu, focus or edit of its own) instead of the store's.
+ * null: the store as it is.
+ */
+export const DataScope = createContext<Partial<AppState> | null>(null)
+
+/** What a board of another host reads: its data over the store, nothing open, nothing edited. */
+export function scopedState(base: AppState, data: Partial<AppState>): AppState {
+  return { ...base, ...data, ui: QUIET_UI, edit: null, layoutError: null }
+}
+const QUIET_UI: AppState['ui'] = initialState().ui
+
 export function useStore<T>(selector: (s: AppState) => T): T {
-  return useSyncExternalStore(subscribe, () => selector(state))
+  const scope = useContext(DataScope)
+  return useSyncExternalStore(subscribe, () => selector(scope ? scopedState(state, scope) : state))
 }
 
 /** Back to the initial state. For tests. */

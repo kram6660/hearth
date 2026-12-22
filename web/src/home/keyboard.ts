@@ -34,7 +34,7 @@ const ARROWS: Record<string, Direction> = {
   ArrowDown: 'down',
 }
 
-const SLOT = '.board .slot[data-key]'
+const SLOT = '.board[data-live] .slot[data-key]'
 const CHROME = '.home-head, .rail'
 
 function hasOpenOverlay(ui: ReturnType<typeof getState>['ui']): boolean {

@@ -25,7 +25,7 @@ import { cancelDrag, isDragging } from './useDrag'
 //   Alt+←/↑ Alt+→/↓     move the focused block one place earlier / later in the order
 //   Delete / Backspace  remove the focused block (same as its "−")
 
-const SLOT = '.board .slot[data-key]'
+const SLOT = '.board[data-live] .slot[data-key]'
 
 function isEditable(t: EventTarget | null): boolean {
   if (!(t instanceof HTMLElement)) return false

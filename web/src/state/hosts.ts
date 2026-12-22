@@ -8,7 +8,8 @@ import type { AppState } from './store'
 import { getState, setState, setUI, loadAll, loadLayout, reconnectEvents } from './store'
 import { activeHost, hostBase, saveHost, setActiveHost, type HostRef } from '../lib/host'
 import { loadSelfNet } from '../lib/selfnet'
-import { slideIn, slideOut } from '../lib/hostSlide'
+import { useSyncExternalStore } from 'react'
+import type { Peer } from '../lib/peers'
 import { normalizeHomeApp } from '../lib/decl'
 import type { HomeApp, Layout } from '../lib/types'
 
@@ -26,6 +27,42 @@ const EMPTY: HostData = { apps: [], layout: null, theme: null, changes: [], syst
 /** For tests. */
 export function hostCache(): Map<string, HostData> { return cache }
 
+// The cache is read by the boards of the hosts not shown (home/HostTrack.tsx),
+// so a change to it is announced. A field that says the same as before keeps
+// its old value, so those boards redraw only for a real change.
+const cacheListeners = new Set<() => void>()
+const onCache = (fn: () => void): (() => void) => { cacheListeners.add(fn); return () => { cacheListeners.delete(fn) } }
+function announce(): void { for (const l of [...cacheListeners]) l() }
+
+export function putCache(key: string, next: HostData): void {
+  const prev = cache.get(key)
+  if (prev) {
+    const merged = { ...next } as Record<string, unknown>
+    let same = true
+    for (const k of Object.keys(next) as (keyof HostData)[]) {
+      if (prev[k] === next[k] || JSON.stringify(prev[k]) === JSON.stringify(next[k])) merged[k] = prev[k]
+      else same = false
+    }
+    if (same) return
+    cache.set(key, merged as unknown as HostData)
+  } else cache.set(key, next)
+  announce()
+}
+
+/** One host's cached data, kept current. */
+export function useHostData(key: string): HostData | undefined {
+  return useSyncExternalStore(onCache, () => cache.get(key), () => cache.get(key))
+}
+
+// The hosts there are (GET /api/peers, loaded by HostTabs), for the track.
+export interface PeerList { peers: Peer[]; self: number }
+let peerList: PeerList = { peers: [], self: -1 }
+const peerListeners = new Set<() => void>()
+export function setPeerList(p: PeerList): void { peerList = p; for (const l of [...peerListeners]) l() }
+export function usePeerList(): PeerList {
+  return useSyncExternalStore((fn) => { peerListeners.add(fn); return () => { peerListeners.delete(fn) } }, () => peerList, () => peerList)
+}
+
 let switchSeq = 0
 
 /**
@@ -39,21 +76,20 @@ export async function switchHost(to: HostRef | null, dir: -1 | 0 | 1 = 0): Promi
   const s = getState()
   if (s.edit) return false
   const seq = ++switchSeq
-  if (s.boot === 'ready') cache.set(hostKey(from), hostDataOf(s))
+  if (s.boot === 'ready') putCache(hostKey(from), hostDataOf(s))
   const layoutId = s.layout?.id
   setUI({ menu: null, preview: null, panel: null, settings: null, settingsReturn: null, libraryMenu: null, boardMenu: null, search: false, bell: false, bellHighlightId: null, focusKey: null })
-  // The old board stays until the new one is in hand (never an empty page in
-  // between): it slides out while a host never shown before is fetched.
-  const ready = cache.has(hostKey(to)) ? Promise.resolve() : prefetchHost(to, 4000, true)
-  await Promise.all([slideOut(dir), ready])
-  if (seq !== switchSeq) { void slideIn(0); return true }
+  // Every host's board is already on the page (home/HostTrack.tsx); the track
+  // slides to it. A host never fetched yet is fetched first.
+  void dir
+  if (!cache.has(hostKey(to))) await prefetchHost(to, 4000, true)
+  if (seq !== switchSeq) return true
   setActiveHost(to)
   saveHost(to)
   const hit = cache.get(hostKey(to))
   // The page's look (theme) is the page's: the same layout, bar and colours for every host.
   const cur = getState()
   setState({ ...(hit ?? { ...EMPTY, layout: null }), theme: cur.theme, candidates: null, deleted: null, snapshots: null, layoutError: null, boot: 'ready', bootError: null })
-  void slideIn(dir)
   await loadSelfNet()
   if (seq !== switchSeq) return true
   reconnectEvents()
@@ -93,6 +129,6 @@ export async function prefetchHost(h: HostRef | null, ms = 6000, forSwitch = fal
     ])
     if (key === hostKey(activeHost()) && !forSwitch) return
     const prev = cache.get(key)
-    cache.set(key, { ...(prev ?? EMPTY), system, apps, theme, changes, layout: layout ?? prev?.layout ?? null })
+    putCache(key, { ...(prev ?? EMPTY), system, apps, theme, changes, layout: layout ?? prev?.layout ?? null })
   } catch { /* offline: the tab says so */ }
 }

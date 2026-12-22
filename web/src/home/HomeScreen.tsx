@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { TOPBAR_BLOCK, TOOLBAR_BLOCK, boardMetrics, chooseLayout, horizontalMinHeight, maxPinnedRow } from '../grid/metrics'
 import { switchLayoutWhileEditing } from '../edit/session'
 import { loadLayout, showToast, useStore } from '../state/store'
-import { Board } from './Board'
+import { HostTrack } from './HostTrack'
 import { TOP_BLEED, useContentBox, useViewportHeight } from './geometry'
 import { Topbar } from './Topbar'
 import './home.css'
@@ -107,7 +107,7 @@ export function HomeScreen() {
           </button>
         </div>
       ) : (
-        <Board metrics={metrics} lead={sideways && !editing ? metrics.padTop : metrics.boardLead} />
+        <HostTrack metrics={metrics} lead={sideways && !editing ? metrics.padTop : metrics.boardLead} />
       )}
     </main>
   )

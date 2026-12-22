@@ -1,3 +1,4 @@
+import { useDrawnHost } from '../lib/host'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { tierFor } from '../grid/device'
 import { usePrefersDark } from '../icon/useIconMetrics'
@@ -78,6 +79,7 @@ export function RegionFrame({ appId, appName, decl, size, device, mode, themeVer
   const frame = useSyncExternalStore(subscribeFrames, () => getFrameState(key))
   const deviceClass = useStore((s) => s.device.cls)
   const delay = refreshDelayMs(decl)
+  const drawnHost = useDrawnHost()
   const [ticks, setTicks] = useState(0)
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const [loadedAt, setLoadedAt] = useState<number | undefined>(undefined)
@@ -87,7 +89,7 @@ export function RegionFrame({ appId, appName, decl, size, device, mode, themeVer
   const tick = ticks + (interactive ? 0 : frame.reloads)
   const mock =
     typeof window !== 'undefined' && typeof window.__hearthMockWidget === 'function' ? window.__hearthMockWidget : undefined
-  const src = frameSrc(appId, decl.name, size, device, mode, themeVersion, tick, interactive ? 'preview' : undefined)
+  const src = frameSrc(appId, decl.name, size, device, mode, themeVersion, tick, interactive ? 'preview' : undefined, drawnHost)
   const srcDoc = mock?.(appId, decl.name, size, device, mode)
   const scaled = usesLogicalCanvas(decl)
 

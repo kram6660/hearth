@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { hostTabs, loadPeers, statusOf, type Peer } from '../lib/peers'
 import { activeHost, onHostChange, type HostRef } from '../lib/host'
-import { prefetchHost, switchHost } from '../state/hosts'
+import { prefetchHost, setPeerList, switchHost } from '../state/hosts'
 import { slideDir } from '../lib/hostSlide'
 import { useStore } from '../state/store'
 
@@ -18,7 +18,7 @@ export function HostTabs({ fallback }: { fallback: string }) {
   const editing = useStore((s) => s.edit !== null)
   useEffect(() => {
     let live = true
-    const load = (): void => { void loadPeers().then((p) => { if (live) setPeers(p) }) }
+    const load = (): void => { void loadPeers().then((p) => { if (live) { setPeers(p); setPeerList(p) } }) }
     load()
     const id = setInterval(load, 15000)
     return () => { live = false; clearInterval(id) }

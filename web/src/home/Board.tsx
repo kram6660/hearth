@@ -82,7 +82,7 @@ const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion:
  * held sideways has no top bar while browsing. The cell was sized with that
  * room in mind, so without it the first row would sit flush against the edge.
  */
-export function Board({ metrics, lead = 0 }: { metrics: BoardMetrics; lead?: number }) {
+export function Board({ metrics, lead = 0, live = true }: { metrics: BoardMetrics; lead?: number; live?: boolean }) {
   const layout = useStore((s) => s.layout)
   const draftItems = useStore((s) => s.edit?.draft.items)
   const editing = useStore((s) => s.edit !== null)
@@ -141,6 +141,8 @@ export function Board({ metrics, lead = 0 }: { metrics: BoardMetrics; lead?: num
 
   // Publish the geometry for the menu, preview and drag code.
   useLayoutEffect(() => {
+    // Fork: only the board shown publishes its geometry (home/HostTrack.tsx).
+    if (!live) return
     setBoardGeometry({
       cell,
       gap,
@@ -150,8 +152,8 @@ export function Board({ metrics, lead = 0 }: { metrics: BoardMetrics; lead?: num
       originTop: TOP_BLEED,
       scroller: scrollerRef.current,
     })
-  }, [cell, gap, cols, bandRows, metrics.padLeft])
-  useEffect(() => () => setBoardGeometry(EMPTY_GEOMETRY), [])
+  }, [cell, gap, cols, bandRows, metrics.padLeft, live])
+  useEffect(() => (live ? () => setBoardGeometry(EMPTY_GEOMETRY) : undefined), [live])
 
   // Horizontal flow: fades, position bar and wheel mapping.
   useEffect(() => {
@@ -442,7 +444,7 @@ export function Board({ metrics, lead = 0 }: { metrics: BoardMetrics; lead?: num
         }}
       >
         <div ref={canvasRef} className="canvas" style={{ width: canvas.width, height: canvas.height }}>
-          <div className="board" style={boardStyle}>
+          <div className="board" style={boardStyle} data-live={live || undefined}>
             {tiles}
             {empty && <EmptyState {...emptyRect} />}
             {editing && <EditLayer />}
