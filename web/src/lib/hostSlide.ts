@@ -39,13 +39,44 @@ export async function slideOut(dir: -1 | 0 | 1): Promise<void> {
   try { await a.finished } catch { /* cancelled */ }
 }
 
-/** The new board arrives, once React has drawn it. Always clears what slideOut left. */
+/**
+ * Whether the glass is on every tile of the board yet. A tile drawn before its
+ * glass pops from flat to glass a moment later, which reads as a jump, so the
+ * new board waits for it (styles/qyin.ts mounts on the next frames).
+ */
+export function glassReady(tiles: number, hosts: number, unrendered: number, cssFallback: boolean): boolean {
+  if (tiles <= 0) return true
+  if (hosts < tiles) return false
+  return cssFallback || unrendered === 0
+}
+
+const GLASS_WAIT_MS = 300
+
+/** The new board arrives, once React has drawn it and its glass is on. Always clears what slideOut left. */
 export async function slideIn(dir: -1 | 0 | 1): Promise<void> {
   await frame()
-  await frame()
-  const el = board()
+  let el = board()
   if (!el) return
+  const animate = dir !== 0 && !reduced() && typeof el.animate === 'function'
+  if (animate) el.style.opacity = '0'
+  const t0 = performance.now()
+  for (;;) {
+    el = board()
+    if (!el) return
+    const root = document.documentElement
+    // No glass at all, or the CSS fallback (a wallpaper the engine cannot read): nothing to wait for but the hosts.
+    const fallback = !root.classList.contains('qg-on') || document.querySelector('.home-head .qg-lens.qg-rendered') === null
+    const ok = glassReady(
+      el.querySelectorAll('.slot .t').length,
+      el.querySelectorAll('.slot .t.qg-host').length,
+      el.querySelectorAll('.qg-lens:not(.qg-rendered)').length,
+      fallback,
+    )
+    if (ok || performance.now() - t0 > GLASS_WAIT_MS) break
+    await frame()
+  }
   for (const a of el.getAnimations?.() ?? []) a.cancel()
-  if (dir === 0 || reduced() || typeof el.animate !== 'function') return
+  el.style.opacity = ''
+  if (!animate) return
   el.animate(slideFrames(dir, slideDistance(window.innerWidth), false), { duration: IN_MS, easing: 'cubic-bezier(.2,.8,.2,1)' })
 }

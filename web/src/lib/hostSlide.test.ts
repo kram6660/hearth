@@ -37,3 +37,13 @@ test('slideFrames: the old board leaves against the move, the new one comes in w
   const still = slideFrames(0, 100, false)
   assert.equal(tx(still[0]), 0)
 })
+
+import { glassReady } from './hostSlide'
+test('glassReady: waits until every tile has its glass, drawn unless the CSS fallback draws it', () => {
+  forAll('glass', (r) => ({ t: gen.int(0, 30)(r), h: gen.int(0, 30)(r), u: gen.int(0, 5)(r), f: gen.bool()(r) }), ({ t, h, u, f }) => {
+    const ok = glassReady(t, h, u, f)
+    if (t === 0) assert.equal(ok, true)
+    else if (h < t) assert.equal(ok, false)
+    else assert.equal(ok, f || u === 0)
+  })
+})

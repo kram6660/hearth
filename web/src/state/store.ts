@@ -201,8 +201,23 @@ export function getState(): AppState {
 }
 
 /** Shallow-merges a patch (or the result of fn(state)) into the state and notifies subscribers. */
+// Fork: server data that comes back the same keeps its old object, so a
+// reload (a host switch, a reconnect) does not re-apply the theme to <html>
+// or redraw the board for nothing: that redraw is a visible hitch.
+const STABLE_KEYS = new Set<keyof AppState>(['apps', 'layout', 'theme', 'changes', 'system', 'settings', 'diagnostics', 'recent'])
+
+export function keepSame<T>(prev: T, next: T): T {
+  if (prev === next || prev === null || next === null || typeof prev !== 'object' || typeof next !== 'object') return next
+  try { return JSON.stringify(prev) === JSON.stringify(next) ? prev : next } catch { return next }
+}
+
 export function setState(patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)): void {
-  const p = typeof patch === 'function' ? patch(state) : patch
+  const p0 = typeof patch === 'function' ? patch(state) : patch
+  const p: Partial<AppState> = {}
+  for (const k of Object.keys(p0) as (keyof AppState)[]) {
+    const v = STABLE_KEYS.has(k) ? keepSame(state[k], p0[k]) : p0[k]
+    if (v !== state[k]) (p as Record<string, unknown>)[k] = v
+  }
   if (Object.keys(p).length === 0) return
   state = { ...state, ...p }
   for (const l of [...listeners]) l()
