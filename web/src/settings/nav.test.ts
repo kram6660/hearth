@@ -29,12 +29,12 @@ test('sideEntries: two groups with the fixed pages, then every app', () => {
   )
   assert.deepEqual(
     groups[0].entries.map((e) => e.route.page),
-    ['general', 'notify', 'network', 'diagnostics'],
+    ['general', 'notify', 'network', 'diagnostics', 'glass'],
   )
   assert.ok(groups[0].entries.every((e) => e.app === undefined))
   assert.deepEqual(
     groups[0].entries.map((e) => e.icon),
-    ['general', 'notify', 'network', 'diagnostics'],
+    ['general', 'notify', 'network', 'diagnostics', 'glass'],
     'each Hearth entry names its icon',
   )
   assert.equal(groups[1].label, '应用')

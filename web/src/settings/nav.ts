@@ -5,7 +5,7 @@ import type { SettingsRoute } from '../state/store'
 // §3.3). Nothing here touches the DOM or the store.
 
 /** The icon of a Hearth entry; the apps show their own icon instead. */
-export type SideIcon = 'general' | 'notify' | 'network' | 'diagnostics'
+export type SideIcon = 'general' | 'notify' | 'network' | 'diagnostics' | 'glass'
 
 export interface SideEntry {
   route: SettingsRoute
@@ -28,6 +28,7 @@ export function sideEntries(apps: HomeApp[]): SideGroup[] {
         { route: { page: 'notify' }, label: '通知', icon: 'notify' },
         { route: { page: 'network' }, label: '网络与远程访问', icon: 'network' },
         { route: { page: 'diagnostics' }, label: '诊断', icon: 'diagnostics' },
+        { route: { page: 'glass' }, label: '液态玻璃', icon: 'glass' },
       ],
     },
     {
@@ -50,6 +51,8 @@ export function titleFor(route: SettingsRoute, apps: HomeApp[]): string {
       return '网络与远程访问'
     case 'diagnostics':
       return '诊断'
+    case 'glass':
+      return '液态玻璃'
     case 'app':
       return apps.find((a) => a.id === route.appId)?.name ?? '应用'
     case 'spacer':

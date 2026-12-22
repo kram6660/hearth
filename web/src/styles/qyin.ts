@@ -1,3 +1,5 @@
+import { getTune, onTune, type GlassTune } from './glassTune'
+
 // Fork: liquid glass from Qyin Liquid Glass 3.0 (MIT, vendor/), the engine of
 // 青音玻璃工作台 (GlassStudio). It renders each surface in WebGL from a known
 // backdrop (the wallpaper <img>), so it needs no backdrop-filter, no secure
@@ -12,28 +14,36 @@ interface Qyin {
 }
 declare global { interface Window { QyinGlass?: Qyin } }
 
-// A light frost between GlassStudio's 纯净水晶 and 柔雾磨砂: the wallpaper
-// stays readable through the glass but is softened (about 8px of blur), with
-// the studio's motion: press squash and stretch, content that follows the
-// glass, pointer glint, and the 轻盈 feel. Floating panels frost a bit more.
-const CRYSTAL = { material: 0.62, opacity: 0.95, clarity: 0.4, reflection: 'soft', frost: 1 }
-const FROSTED = { material: 0.8, opacity: 1.05, clarity: 0.3, reflection: 'soft', frost: 1.1 }
-const LIGHT_FEEL = { elasticity: 1.12, stretch: 0.92, follow: 1.14, damping: 0.93, release: 0.84 }
-const MOTION = { ...LIGHT_FEEL, glint: true, ambient: true, appearance: 'persistent' }
-const ICON = { ...CRYSTAL, ...MOTION, interactive: true, contentMotion: 'follow', thickness: 1.1, shine: 1.15 }
-const CARD = { ...CRYSTAL, ...MOTION, interactive: true, contentMotion: 'subtle', thickness: 0.9 }
-const BAR = { ...CRYSTAL, ...MOTION, interactive: false, thickness: 0.62, shine: 1.17 }
-const PANEL = { ...FROSTED, ...MOTION, interactive: false, thickness: 0.7 }
-const CHIP = { ...CRYSTAL, ...LIGHT_FEEL, appearance: 'interaction', material: 0.08, reflection: 'soft', isolatePress: true, contentMotion: 'follow' }
+// Every option comes from the tuning in 设置 › 液态玻璃 (styles/glassTune.ts,
+// GlassStudio's fields; default 轻磨砂 + 轻盈). Roles only scale it: icons a
+// touch thicker and brighter, the top bar thinner, menus and dialogs frostier.
+type Role = 'card' | 'icon' | 'bar' | 'chip' | 'panel'
+function optionsFor(role: Role, t: GlassTune): Record<string, unknown> {
+  const look = { material: t.material, opacity: t.opacity, clarity: t.clarity, reflection: t.reflection, frost: t.frost, refraction: t.refraction }
+  const feel = { elasticity: t.elasticity, stretch: t.stretch, follow: t.follow, damping: t.damping, release: t.release }
+  const motion = { ...feel, glint: t.glint, ambient: t.ambient, appearance: 'persistent' }
+  const cm = (auto: string): string => (t.contentMotion === 'auto' ? auto : t.contentMotion)
+  switch (role) {
+    case 'icon': return { ...look, ...motion, interactive: true, contentMotion: cm('follow'), thickness: 1.1 * t.thickness, shine: 1.15 * t.shine }
+    case 'card': return { ...look, ...motion, interactive: true, contentMotion: cm('subtle'), thickness: 0.9 * t.thickness, shine: t.shine }
+    case 'bar': return { ...look, ...motion, interactive: false, thickness: 0.62 * t.thickness, shine: 1.17 * t.shine }
+    case 'panel': return {
+      ...look, ...motion, interactive: false, thickness: 0.7 * t.thickness, shine: t.shine,
+      material: Math.min(1, t.material + 0.5 * t.panelFrost), frost: Math.min(2, t.frost + 0.6 * t.panelFrost),
+      opacity: Math.min(2, t.opacity + 0.3 * t.panelFrost), clarity: Math.max(0, t.clarity - 0.3 * t.panelFrost),
+    }
+    case 'chip': return { ...look, ...feel, appearance: 'interaction', material: 0.08, reflection: 'soft', isolatePress: true, contentMotion: cm('follow'), shine: t.shine, thickness: t.thickness }
+  }
+}
 
-const RULES: Array<[string, 'surface' | 'button', Record<string, unknown>]> = [
-  ['.board .t.wgt', 'surface', CARD],
-  ['.board .t.icon, .board .t.fb', 'surface', ICON],
-  ['.top .tb', 'surface', BAR],
-  ['.top .tb > button, .top .tb > a', 'button', CHIP],
-  ['.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu', 'surface', PANEL],
-  ['.st-nav, .sizes > button', 'button', CHIP],
-  ['.toast', 'surface', BAR],
+const RULES: Array<[string, 'surface' | 'button', Role]> = [
+  ['.board .t.wgt', 'surface', 'card'],
+  ['.board .t.icon, .board .t.fb', 'surface', 'icon'],
+  ['.top .tb', 'surface', 'bar'],
+  ['.top .tb > button, .top .tb > a', 'button', 'chip'],
+  ['.menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu', 'surface', 'panel'],
+  ['.st-nav, .sizes > button', 'button', 'chip'],
+  ['.toast', 'surface', 'bar'],
 ]
 
 let wall: HTMLImageElement | null = null
@@ -103,10 +113,11 @@ export async function installQyin(): Promise<void> {
   if (!Q) return
   const bg = await ensureWall()
   await bg.decode().catch(() => undefined)
-  Q.configure({ backdrop: bg, theme: 'dark', quality: 'auto' })
+  Q.configure({ backdrop: bg, theme: 'dark', quality: getTune().quality })
   document.documentElement.classList.add('qg-on')
 
   const mounted = new Map<Element, Handle>()
+  const roles = new Map<Element, Role>()
   // React rewrites className (e.g. toggling .sel) and drops the engine's qg-*
   // classes; put them back in the same microtask, before the frame paints.
   const keep = new WeakMap<Element, string[]>()
@@ -123,14 +134,16 @@ export async function installQyin(): Promise<void> {
   const sweep = (): void => {
     pending = 0
     for (const [el, h] of mounted) {
-      if (!el.isConnected) { try { h.destroy() } catch { /* gone */ } mounted.delete(el) }
+      if (!el.isConnected) { try { h.destroy() } catch { /* gone */ } mounted.delete(el); roles.delete(el) }
     }
-    for (const [sel, kind, opt] of RULES) {
+    const t = getTune()
+    for (const [sel, kind, role] of RULES) {
       document.querySelectorAll(sel).forEach((el) => {
         if (mounted.has(el) || !(el as HTMLElement).offsetWidth) return
         if (el.parentElement?.closest('.qg-surface') && kind === 'surface') return
         try {
-          mounted.set(el, Q[kind](el, opt))
+          mounted.set(el, Q[kind](el, optionsFor(role, t)))
+          roles.set(el, role)
           keep.set(el, [...el.classList].filter((c) => c.startsWith('qg-')))
         } catch (e) { console.warn(e) }
       })
@@ -168,4 +181,13 @@ export async function installQyin(): Promise<void> {
     requestAnimationFrame(track)
   }
   requestAnimationFrame(track)
+
+  // 设置 › 液态玻璃: apply every change to every surface at once.
+  onTune((t) => {
+    Q.configure({ backdrop: bg, theme: 'dark', quality: t.quality })
+    for (const [el, h] of mounted) {
+      const role = roles.get(el)
+      if (role) try { h.update(optionsFor(role, t)) } catch { /* gone */ }
+    }
+  })
 }

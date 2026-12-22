@@ -1,0 +1,21 @@
+/* 设置 › 液态玻璃 (fork) */
+.gl-page { display: flex; flex-direction: column; gap: 6px; }
+.gl-page .st-sec-hd { margin-top: 10px; }
+.gl-card { padding: 4px 14px; }
+.gl-card > * { border-top: 0 !important; }
+.gl-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+.gl-chip, .gl-reset, .gl-seg > button {
+  font: inherit; font-size: 12.5px; color: var(--t1); cursor: pointer;
+  border: 1px solid var(--line); background: var(--card-2, transparent); border-radius: 999px; padding: 5px 12px;
+}
+.gl-chip.on, .gl-seg > button.on { border-color: var(--accent); color: var(--accent); }
+.gl-reset { padding: 3px 10px; font-size: 12px; }
+.gl-sl { display: block; padding: 10px 0 8px; }
+.gl-top { display: flex; justify-content: space-between; align-items: baseline; }
+.gl-lb { font-size: 13px; color: var(--t1); }
+.gl-v { font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
+.gl-sl input[type=range] { width: 100%; margin: 8px 0 2px; accent-color: var(--accent); }
+.gl-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--t3); }
+.gl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.gl-seg { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.gl-seg > button { padding: 4px 10px; }

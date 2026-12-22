@@ -67,6 +67,7 @@ export type SettingsRoute =
   | { page: 'notify' }
   | { page: 'network' }
   | { page: 'diagnostics' }
+  | { page: 'glass' }
   | { page: 'app'; appId: string }
   | { page: 'spacer'; key: string }
   | { page: 'manual' }

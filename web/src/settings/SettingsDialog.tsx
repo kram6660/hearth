@@ -5,7 +5,8 @@ import { closeSettings, getState, openSettings, useStore, type SettingsReturn, t
 import { AppPage } from './AppPage'
 import { DiagnosticsPage } from './DiagnosticsPage'
 import { GeneralPage } from './GeneralPage'
-import { BackIcon, BellIcon, CloseIcon, GearIcon, GlobeIcon, PulseIcon } from './icons'
+import { GlassPage } from './GlassPage'
+import { BackIcon, BellIcon, CloseIcon, GearIcon, GlobeIcon, PulseIcon, SlidersIcon } from './icons'
 import { initialView, routeEquals, sideEntries, titleFor, type SideIcon } from './nav'
 import { NetworkPage } from './NetworkPage'
 import { NotifyPage } from './NotifyPage'
@@ -38,6 +39,7 @@ const SIDE_ICONS: Record<SideIcon, ReactNode> = {
   notify: <BellIcon />,
   network: <GlobeIcon />,
   diagnostics: <PulseIcon />,
+  glass: <SlidersIcon />,
 }
 
 /**
@@ -166,6 +168,8 @@ function Window({ route }: { route: SettingsRoute }) {
         return <NetworkPage />
       case 'diagnostics':
         return <DiagnosticsPage />
+      case 'glass':
+        return <GlassPage />
       case 'app':
         // The frame itself answers for a deleted app; AppPage only renders live ones.
         return apps.some((a) => a.id === route.appId) ? (
