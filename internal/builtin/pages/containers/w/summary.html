@@ -310,7 +310,8 @@
     else target.textContent = f;
   }
 
-  const rank = c => c.state === 'restarting' ? 0 : c.state === 'dead' ? 1 : c.state === 'exited' ? 2 : c.state === 'running' ? 4 : 3;
+  /* fork: a container that was stopped on purpose (exited) goes after the running ones; only trouble (restarting, dead) comes first */
+  const rank = c => c.state === 'restarting' ? 0 : c.state === 'dead' ? 1 : c.state === 'running' ? 2 : c.state === 'exited' ? 4 : 3;
   function sortCons(cons) {
     const hi = x => (x.mem == null ? -1 : x.mem);
     return cons.slice().sort((x, y) => rank(x) - rank(y) || (x.state === 'running' ? hi(y) - hi(x) : 0) || x.name.localeCompare(y.name));

@@ -195,7 +195,8 @@ export const Tile = memo(function Tile({ item, app, left, top, width, height, ed
             <div className="logo">
               <AppIcon icon={app.icon} />
             </div>
-            <div className="lbl">{stopped ? '已停止' : app.name}</div>
+            <div className="lbl">{app.name}</div>
+            {stopped && <span className="down-dot" role="img" aria-label="已停止" title="已停止" />}
             {unread > 0 && <span className="badge">{unread > 99 ? '99+' : unread}</span>}
           </>
         ) : content ? (
