@@ -146,8 +146,10 @@
 /* The engine paints each surface from the wallpaper <img> in a lens layer
    inside the host; the host itself draws nothing. */
 :root[data-glass].qg-on { background: #07080c; } /* allow-color */
-:root[data-glass] .qg-wall { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: -2; pointer-events: none; user-select: none; }
-:root[data-glass] .qg-veil { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+/* 100vw × 100lvh: the wallpaper keeps its size when a scrollbar comes or goes (Windows draws them), so it never jumps. */
+:root[data-glass] { overflow-x: clip; }
+:root[data-glass] .qg-wall { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; object-fit: cover; object-position: 50% 50%; z-index: -2; pointer-events: none; user-select: none; }
+:root[data-glass] .qg-veil { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, rgb(0 0 0 / .38) 0, rgb(0 0 0 / 0) 190px), radial-gradient(130% 95% at 50% 35%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .34) 100%); } /* allow-color */
 :root:not([data-glass]) .qg-wall, :root:not([data-glass]) .qg-veil { display: none; }
 :root[data-glass] .qg-host:is(.t, .tb, .pv, .menu, .bell, .st, .st-dlg, .ed-dlg, .pk-modal, .drawer, .bn, .snv, .srch, .pv-hint, .pvx-bar, .pvx-more-menu, .toast) {
