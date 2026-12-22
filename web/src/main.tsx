@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // Stylesheets first: later files (home.css and the other batches' css) win ties.
 import './design/base.css'
+import './vendor/nordify-liquid-glass.css'
 import './styles/topbar.css'
 import './styles/tile.css'
 import './styles/widget.css'
@@ -13,7 +14,7 @@ import { App } from './app/App'
 import { syncDevice } from './app/device'
 import './styles/safe-area.css'
 import './styles/glass.css'
-import { installLiquid } from './styles/liquid'
+import { installNord } from './styles/nord'
 import { installTheme } from './design/theme'
 import { getState, subscribe } from './state/store'
 
@@ -72,7 +73,7 @@ async function main(): Promise<void> {
   syncGlass()
   trackGlassLight()
   if (document.documentElement.dataset.glass !== undefined) {
-    const go = (): void => { installLiquid(); installClock() }
+    const go = (): void => { installNord(); installClock() }
     if (document.body) go()
     else document.addEventListener('DOMContentLoaded', go, { once: true })
   }

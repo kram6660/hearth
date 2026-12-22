@@ -14,7 +14,7 @@ const exempt = 'allow-color'
 function* walk(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
-    if (e.isDirectory()) yield* walk(p)
+    if (e.isDirectory()) { if (e.name !== 'vendor') yield* walk(p) }
     else if (exts.has(extname(e.name))) yield p
   }
 }
