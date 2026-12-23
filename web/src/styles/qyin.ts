@@ -1,5 +1,5 @@
 import { boxKey, chooseWall, holdsFocus, movedHosts, optionsFor, restoreClasses, selectedIndex, type Role } from './glassPolicy'
-import { getTune, onTune } from './glassTune'
+import { getTune, onTune, syncTuneFromServer } from './glassTune'
 
 // Fork: liquid glass from Qyin Liquid Glass 3.0 (MIT, vendor/), the engine of
 // 青音玻璃工作台 (GlassStudio). It renders each surface in WebGL from a known
@@ -170,6 +170,7 @@ function reveal(on: boolean): void {
 
 export async function installQyin(): Promise<void> {
   const late = setTimeout(() => reveal(false), REVEAL_WAIT_MS)
+  void syncTuneFromServer()
   try { await import('../vendor/qyin-liquid-glass.js') } catch (e) { console.warn('liquid glass unavailable', e); clearTimeout(late); reveal(false); readyResolve(null); return }
   const Q = window.QyinGlass
   if (!Q) { clearTimeout(late); reveal(false); readyResolve(null); return }

@@ -1,5 +1,6 @@
-// Fork: the liquid glass tuning that 设置 › 液态玻璃 edits, kept per device in
-// localStorage. The fields and presets are GlassStudio's (青音玻璃工作台);
+// Fork: the liquid glass tuning that 设置 › 液态玻璃 edits. The server keeps
+// it (GET/PUT /api/glass-tune) and a change is written to every host, so all
+// browsers show one look; localStorage only caches it for the first paint. The fields and presets are GlassStudio's (青音玻璃工作台);
 // styles/qyin.ts turns them into engine options and re-applies on change.
 
 export type Reflection = 'crystal' | 'soft' | 'subtle'
@@ -51,6 +52,8 @@ export const DEFAULT_TUNE: GlassTune = {
   glint: true, ambient: true, contentMotion: 'auto', quality: 'high', panelFrost: 0.2,
 }
 
+import { writeToPeers } from '../lib/peers'
+
 const KEY = 'hearth.glass.tune.v1'
 let current: GlassTune = load()
 const subs = new Set<(t: GlassTune) => void>()
@@ -65,16 +68,55 @@ function load(): GlassTune {
 
 export function getTune(): GlassTune { return current }
 
-export function setTune(change: Partial<GlassTune>): void {
-  current = { ...current, ...change }
+let pushTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Writes the tuning to this host and the others, a moment after the last change. */
+function push(): void {
+  if (typeof fetch === 'undefined') return
+  if (pushTimer) clearTimeout(pushTimer)
+  pushTimer = setTimeout(() => {
+    pushTimer = null
+    const body = { ...current }
+    void fetch('/api/glass-tune', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {})
+    void writeToPeers('PUT', '/api/glass-tune', body).catch(() => {})
+  }, 500)
+}
+
+function adopt(t: GlassTune): void {
+  current = t
   try { localStorage.setItem(KEY, JSON.stringify(current)) } catch { /* ignore */ }
   for (const fn of subs) fn(current)
 }
 
+export function setTune(change: Partial<GlassTune>): void {
+  adopt({ ...current, ...change })
+  push()
+}
+
 export function resetTune(): void {
-  try { localStorage.removeItem(KEY) } catch { /* ignore */ }
-  current = { ...DEFAULT_TUNE }
-  for (const fn of subs) fn(current)
+  adopt({ ...DEFAULT_TUNE })
+  push()
+}
+
+/**
+ * Takes the server's tuning. When the server has none yet, a browser that was
+ * tuned before the tuning moved to the server hands its own over, once.
+ */
+export async function syncTuneFromServer(): Promise<void> {
+  if (typeof fetch === 'undefined') return
+  try {
+    const r = await fetch('/api/glass-tune', { cache: 'no-store' })
+    if (!r.ok) return
+    const { tune } = (await r.json()) as { tune: Partial<GlassTune> | null }
+    if (tune && typeof tune === 'object') {
+      const next = { ...DEFAULT_TUNE, ...tune }
+      if (JSON.stringify(next) !== JSON.stringify(current)) adopt(next)
+      return
+    }
+    let tuned = false
+    try { tuned = localStorage.getItem(KEY) !== null } catch { /* private mode */ }
+    if (tuned) push()
+  } catch { /* offline: keep the cached tuning */ }
 }
 
 export function onTune(fn: (t: GlassTune) => void): () => void {

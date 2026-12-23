@@ -40,7 +40,11 @@ func wallpaperDir() string {
 func (h *handler) wallpaperSource(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	_ = json.NewEncoder(w).Encode(map[string]string{"url": strings.TrimSpace(os.Getenv("HEARTH_WALLPAPER_BROWSER"))})
+	src := strings.TrimSpace(os.Getenv("HEARTH_WALLPAPER_BROWSER"))
+	if len(poolFiles()) > 0 {
+		src = "" // fork: a local pool wins, so the page never reaches the internet
+	}
+	_ = json.NewEncoder(w).Encode(map[string]string{"url": src})
 }
 
 func (h *handler) wallpaper(w http.ResponseWriter, r *http.Request) {
@@ -57,6 +61,13 @@ func (h *handler) wallpaper(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, p)
 			return
 		}
+	}
+	if servePoolPick(w, r) {
+		return
+	}
+	if os.Getenv("HEARTH_WALLPAPER_FETCH") != "" || os.Getenv("HEARTH_WALLPAPER_PEER") != "" {
+		http.NotFound(w, r) // the pool is still filling; never fall back to Bing from the page
+		return
 	}
 	day := time.Now().Format("20060102")
 	cached := filepath.Join(dir, "wallpaper-cache-"+day+".jpg")
