@@ -45,7 +45,7 @@ var apps = []App{
 	},
 	{
 		ID: ContainersID, Name: "容器", Description: "这台机器上的 Docker 容器，只读",
-		Widgets: []Widget{{Name: "summary", Sizes: []string{"m", "l"}}},
+		Widgets: []Widget{{Name: "summary", Sizes: []string{"s", "m", "l"}}},
 	},
 }
 

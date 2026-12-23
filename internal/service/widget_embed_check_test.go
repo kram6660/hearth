@@ -380,7 +380,7 @@ func TestEmbedCheckAllowsBuiltinOwnPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	url := "http://127.0.0.1:7700/apps/containers/"
-	mustUpsert(t, svc, "containers", "region-s", []uikit.Size{uikit.SizeS}, url)
+	mustUpsert(t, svc, "containers", "region-s", []uikit.Size{uikit.SizeXL}, url) // fork: summary now declares s too
 	got, err := svc.UI.EmbedCheck(bg, "containers", "region-s", []string{framingOrigin})
 	wantCheck(t, got, err, url, checkWant{reachable: true, embeddable: true, status: 200, reason: EmbedCheckOK})
 }

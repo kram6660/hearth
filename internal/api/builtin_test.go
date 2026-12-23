@@ -321,7 +321,7 @@ func TestBuiltinAppsRoutesKeepTheOldRules(t *testing.T) {
 			}
 		}
 	}
-	code, body = do(t, http.MethodPut, srv.URL+"/api/apps/containers/widgets/notes", `{"source":"template","sizes":["s"],"template":{"kind":"status"}}`)
+	code, body = do(t, http.MethodPut, srv.URL+"/api/apps/containers/widgets/notes", `{"source":"template","sizes":["xl"],"template":{"kind":"status"}}`)
 	if code != http.StatusOK || !strings.Contains(string(body), `"summary"`) {
 		t.Errorf("a widget next to the shipped page: status %d, body %s", code, body)
 	}

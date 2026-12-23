@@ -124,8 +124,8 @@ func TestEnsureBuiltinApps(t *testing.T) {
 	if n := len(shippedWidgets(builtin.SystemID)[0].Sizes); n != 4 {
 		t.Errorf("the machine status declares %d sizes, want s, m, l and xl", n)
 	}
-	if got := shippedWidgets(builtin.ContainersID)[0].Sizes; !reflect.DeepEqual(got, []uikit.Size{uikit.SizeM, uikit.SizeL}) {
-		t.Errorf("the containers app declares %v, want m and l only", got)
+	if got := shippedWidgets(builtin.ContainersID)[0].Sizes; !reflect.DeepEqual(got, []uikit.Size{uikit.SizeS, uikit.SizeM, uikit.SizeL}) {
+		t.Errorf("the containers app declares %v, want s, m and l (fork: s added)", got)
 	}
 
 	// A never-saved home screen starts with「机器状态（L）」and「容器（M）」
@@ -176,7 +176,7 @@ func TestEnsureBuiltinApps(t *testing.T) {
 	// A size page that was removed from an existing official app is left as the
 	// user made it on subsequent starts.
 	if _, err := e.svc.UI.UpsertWidget(bg, ActorUser, builtin.ContainersID, WidgetUpsertRequest{
-		Name: "notes", Source: WidgetSourceTemplate, Sizes: []uikit.Size{uikit.SizeS},
+		Name: "notes", Source: WidgetSourceTemplate, Sizes: []uikit.Size{uikit.SizeXL},
 		Template: &WidgetTemplate{Kind: TemplateStatus},
 	}, false); err != nil {
 		t.Fatal(err)
@@ -263,7 +263,7 @@ func TestBuiltinWidgetsEditable(t *testing.T) {
 
 	// Another widget goes next to it, in a size it leaves free.
 	if _, err := e.svc.UI.UpsertWidget(bg, ActorUser, ctr, WidgetUpsertRequest{
-		Name: "notes", Source: WidgetSourceTemplate, Sizes: []uikit.Size{uikit.SizeS}, Template: &WidgetTemplate{Kind: TemplateStatus},
+		Name: "notes", Source: WidgetSourceTemplate, Sizes: []uikit.Size{uikit.SizeXL}, Template: &WidgetTemplate{Kind: TemplateStatus},
 	}, false); err != nil {
 		t.Fatalf("a widget in a free size: %v", err)
 	}

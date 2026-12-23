@@ -67,6 +67,11 @@
   .w[data-size=m] .foot{margin-top:8px}
   .w[data-size=m][data-v=compact] .foot,.w[data-size=m][data-v=nano] .foot{display:none}
 
+  /* Fork: s (2×2) is the m card's summary block alone. */
+  .w[data-small] .mlist,.w[data-small] .foot{display:none}
+  .w[data-small] .msum{width:auto;flex:1}
+  .w[data-small] .wh .meta{display:none}
+
   /* l: 3-card KPI strip + composition bar + detailed container list */
   .lkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;flex:none}
   .lkpi{background:var(--card-2);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -145,6 +150,7 @@
   const q = new URLSearchParams(location.search);
   // One page for the two sizes of the declaration; the home screen says which.
   const size = q.get('size') === 'l' ? 'l' : 'm';
+  const small = q.get('size') === 's'; // fork: drawn as m, with only its summary block
   const phone = q.get('device') === 'phone';
   root.dataset.device = phone ? 'phone' : 'desktop';
 
@@ -543,6 +549,7 @@
     card.style.cssText = '';
     card.dataset.v = L.V;
     card.dataset.size = size;
+    if (small) card.dataset.small = ''; else delete card.dataset.small;
     if (L.narrow) card.dataset.narrow = '1'; else delete card.dataset.narrow;
     if (isStale) card.classList.add('stale');
 
