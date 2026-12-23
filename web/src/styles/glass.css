@@ -324,10 +324,10 @@
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t,
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t.wgt,
 :root[data-glass].qg-css-tiles .board .t:hover {
-  background: rgb(12 23 46 / .2); /* allow-color */
+  background: rgb(255 255 255 / .035); /* allow-color: KRAM-style, the glass lifts the wallpaper a little */
   -webkit-backdrop-filter: blur(12.16px) saturate(1.27);
   backdrop-filter: blur(12.16px) saturate(1.27);
-  box-shadow: inset 0 1px 5px rgb(246 255 255 / .14), inset 0 -1px 3px rgb(8 18 43 / .133), 0 4px 13px rgb(8 15 37 / .12), 0 0 8px rgb(255 255 255 / .05); /* allow-color */
+  box-shadow: inset 0 1px 5px rgb(246 255 255 / .14), inset 0 -1px 3px rgb(8 18 43 / .133), 0 4px 13px rgb(8 15 37 / .12), 0 0 12px rgb(255 255 255 / .07); /* allow-color: last = outer halo */
 }
 :root[data-glass].qg-css-tiles .board .t:hover,
 :root[data-glass].qg-css-tiles .board .t:active { transform: none; }
@@ -335,8 +335,8 @@
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t::after,
 :root[data-glass].qg-css-tiles .board .t:hover::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  /* KRAM-style rim: the same soft, low-contrast glow (about 3px) all the way
-     round, instead of a bright 1px line. */
-  box-shadow: inset 0 0 3px 1px rgb(255 255 255 / .16), inset 0 0 1px .5px rgb(255 255 255 / .08); /* allow-color */
+  /* KRAM-style edge: a fine line, a 6-8px inner glow, and the faintest warm
+     (top left) and violet (bottom right) tint along the line. */
+  box-shadow: inset 0 0 .6px 1px rgb(255 255 255 / .2), inset 1px 1px 1.5px rgb(255 190 150 / .07), inset -1px -1px 1.5px rgb(185 160 255 / .07), inset 0 0 8px 1px rgb(255 255 255 / .06); /* allow-color */
   transition: none;
 }
