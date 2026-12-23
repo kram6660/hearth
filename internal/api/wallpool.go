@@ -42,13 +42,14 @@ import (
 )
 
 var (
-	poolOnce  sync.Once
-	poolMu    sync.Mutex
-	poolName  = regexp.MustCompile(`^[0-9a-f]{16}\.(jpg|png|webp)$`)
-	tuneMu    sync.Mutex
-	poolHTTP  = &http.Client{Timeout: 40 * time.Second}
-	errNoImg  = errors.New("not an image")
-	poolFetch = fetchIntoPool
+	poolOnce         sync.Once
+	poolMu           sync.Mutex
+	poolName         = regexp.MustCompile(`^[0-9a-f]{16}\.(jpg|png|webp)$`)
+	tuneMu           sync.Mutex
+	poolHTTP         = &http.Client{Timeout: 40 * time.Second}
+	errNoImg         = errors.New("not an image")
+	poolFetch        = fetchIntoPool
+	flareSessionOnce sync.Once
 )
 
 func poolDir() string { return filepath.Join(wallpaperDir(), "wallpapers") }
@@ -223,8 +224,17 @@ func resolveRandom(src string) (string, error) {
 	}
 	u := src + sep + "_=" + strconv.FormatInt(time.Now().UnixNano(), 10)
 	if fs := strings.TrimSpace(os.Getenv("HEARTH_FLARESOLVERR")); fs != "" {
-		body, _ := json.Marshal(map[string]any{"cmd": "request.get", "url": u, "maxTimeout": 60000})
-		cl := &http.Client{Timeout: 90 * time.Second}
+		// One browser session for the pool's whole life: FlareSolverr then
+		// skips starting Chrome for every image (seconds instead of a minute).
+		req := map[string]any{"cmd": "request.get", "url": u, "maxTimeout": 60000, "session": "hearth-wallpaper"}
+		body, _ := json.Marshal(req)
+		cl := &http.Client{Timeout: 180 * time.Second}
+		flareSessionOnce.Do(func() {
+			b, _ := json.Marshal(map[string]any{"cmd": "sessions.create", "session": "hearth-wallpaper"})
+			if r, err := cl.Post(fs, "application/json", bytes.NewReader(b)); err == nil {
+				r.Body.Close()
+			}
+		})
 		resp, err := cl.Post(fs, "application/json", bytes.NewReader(body))
 		if err != nil {
 			return "", err
