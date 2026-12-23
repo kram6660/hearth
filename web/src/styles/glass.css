@@ -320,8 +320,7 @@
    overflow + radius; Chrome clips a child's backdrop-filter through a parent's
    rounded corner with a mask that is not anti-aliased (crbug 40890814), so tile
    corners came out stair-stepped. Here the tile carries the blur itself and the
-   rim is a real border (background-clip: border-area), both drawn with
-   anti-aliased rounded corners. Values are the engine's own for this look. */
+   rim is a soft inset ring, both drawn with anti-aliased rounded corners. Values are the engine's own for this look. */
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t,
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t.wgt,
 :root[data-glass].qg-css-tiles .board .t:hover {
@@ -336,17 +335,13 @@
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t::after,
 :root[data-glass].qg-css-tiles .board .t:hover::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  border: 1.25px solid transparent;
-  background: linear-gradient(145deg, rgb(255 255 255) 5%, rgb(239 255 255 / .267) 32%, rgb(22 32 52 / .208) 54%, rgb(190 220 255 / .333) 71%, rgb(255 255 255) 95%) border-box; /* allow-color */
-  background-clip: border-area;
+  /* A soft 1px ring (inset shadow with a sub-pixel blur, so a 24px curve has
+     no stair steps on a 1x screen), brightened along the engine's 145deg
+     rim gradient by a mask; masks of plain linear gradients have no edges. */
+  box-shadow: inset 0 0 1.2px .8px rgb(255 255 255); /* allow-color */
+  -webkit-mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .27) 32%, rgb(0 0 0 / .21) 54%, rgb(0 0 0 / .33) 71%, black 95%); /* allow-color */
+  mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .27) 32%, rgb(0 0 0 / .21) 54%, rgb(0 0 0 / .33) 71%, black 95%); /* allow-color */
   opacity: .56; transition: none;
 }
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t.icon::after,
 :root[data-glass].qg-css-tiles .board .t.icon:hover::after { opacity: .644; }
-@supports not (background-clip: border-area) {
-  :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t::after {
-    border: 0; padding: 1.25px;
-    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
-  }
-}
