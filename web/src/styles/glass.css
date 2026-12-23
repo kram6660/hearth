@@ -327,7 +327,7 @@
   background: rgb(12 23 46 / .2); /* allow-color */
   -webkit-backdrop-filter: blur(12.16px) saturate(1.27);
   backdrop-filter: blur(12.16px) saturate(1.27);
-  box-shadow: inset 0 1px 5px rgb(246 255 255 / .14), inset 0 -1px 3px rgb(8 18 43 / .133), 0 4px 13px rgb(8 15 37 / .12); /* allow-color */
+  box-shadow: inset 0 1px 5px rgb(246 255 255 / .14), inset 0 -1px 3px rgb(8 18 43 / .133), 0 4px 13px rgb(8 15 37 / .12), 0 0 8px rgb(255 255 255 / .05); /* allow-color */
 }
 :root[data-glass].qg-css-tiles .board .t:hover,
 :root[data-glass].qg-css-tiles .board .t:active { transform: none; }
@@ -335,13 +335,10 @@
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t::after,
 :root[data-glass].qg-css-tiles .board .t:hover::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  /* A soft 1px ring (inset shadow with a sub-pixel blur, so a 24px curve has
-     no stair steps on a 1x screen), brightened along the engine's 145deg
-     rim gradient by a mask; masks of plain linear gradients have no edges. */
-  box-shadow: inset 0 0 1.2px .8px rgb(255 255 255); /* allow-color */
-  -webkit-mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .27) 32%, rgb(0 0 0 / .21) 54%, rgb(0 0 0 / .33) 71%, black 95%); /* allow-color */
-  mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .27) 32%, rgb(0 0 0 / .21) 54%, rgb(0 0 0 / .33) 71%, black 95%); /* allow-color */
-  opacity: .56; transition: none;
+  /* KRAM-style rim: a soft, low-contrast glow about 3px wide instead of a
+     bright 1px line, still brightest along the engine's 145deg light. */
+  box-shadow: inset 0 0 3px 1px rgb(255 255 255 / .22), inset 0 0 1px .5px rgb(255 255 255 / .10); /* allow-color */
+  -webkit-mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .5) 35%, rgb(0 0 0 / .45) 55%, rgb(0 0 0 / .55) 72%, black 95%); /* allow-color */
+  mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .5) 35%, rgb(0 0 0 / .45) 55%, rgb(0 0 0 / .55) 72%, black 95%); /* allow-color */
+  transition: none;
 }
-:root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t.icon::after,
-:root[data-glass].qg-css-tiles .board .t.icon:hover::after { opacity: .644; }
