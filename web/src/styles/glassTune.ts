@@ -26,6 +26,8 @@ export interface GlassTune {
   contentMotion: ContentMotion
   quality: Quality
   panelFrost: number // 0..1 how much more frost menus and dialogs get
+  /** Fork: 'css' keeps the browser-blur look the page was designed with; 'webgl' lets the engine render. */
+  renderer?: 'css' | 'webgl'
 }
 
 export const LOOKS: Array<[string, Partial<GlassTune>]> = [
@@ -50,6 +52,7 @@ export const DEFAULT_TUNE: GlassTune = {
   shine: 1, thickness: 1, refraction: 1,
   elasticity: 1.12, stretch: 0.92, follow: 1.14, damping: 0.93, release: 0.84,
   glint: true, ambient: true, contentMotion: 'auto', quality: 'high', panelFrost: 0.2,
+  renderer: 'css',
 }
 
 import { writeToPeers } from '../lib/peers'

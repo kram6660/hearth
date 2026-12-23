@@ -314,10 +314,10 @@
 /* fork: a stopped app keeps its name; a red dot in the corner says it is down. */
 .board .t .down-dot { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 25%, transparent); pointer-events: none; }
 
-/* Fork: readability. A widget card gets a dark tint under its content, so its
+/* Fork: readability, phones only (the desktop keeps the look it was designed with). A widget card gets a dark tint under its content, so its
    white text holds on a bright wallpaper; darker where the glass is the
    browser's own blur (no WebGL lens: Safari, and any wallpaper without CORS). */
-:root[data-glass] .board .t.wgt .wf { background: rgb(8 10 16 / .30); } /* allow-color */
-:root[data-glass] .board .t.wgt:has(.qg-lens:not(.qg-rendered)) .wf { background: rgb(8 10 16 / .46); } /* allow-color */
+:root[data-glass][data-device=phone] .board .t.wgt .wf { background: rgb(8 10 16 / .30); } /* allow-color */
+:root[data-glass][data-device=phone] .board .t.wgt:has(.qg-lens:not(.qg-rendered)) .wf { background: rgb(8 10 16 / .46); } /* allow-color */
 /* A phone shows a small slice of the wallpaper, often its brightest part: dim it a little more. */
 :root[data-glass][data-device=phone] .qg-veil { background: linear-gradient(180deg, rgb(0 0 0 / .45) 0, rgb(0 0 0 / .18) 220px), rgb(0 0 0 / .14); } /* allow-color */

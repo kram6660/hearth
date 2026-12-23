@@ -168,6 +168,26 @@ function reveal(on: boolean): void {
   root.add('qg-shown')
 }
 
+/**
+ * Fork: the look the user built was made while the wallpaper came from a
+ * site without CORS, so the engine could not read it and every surface fell
+ * back to the browser's own blur. Now the wallpaper is served by the host
+ * itself (readable), the engine would switch to its WebGL rendering and the
+ * page would look different. Unless the tuning asks for WebGL, the wallpaper
+ * is marked unreadable to the engine, exactly as before.
+ */
+function keepBrowserBlur(Q: NonNullable<typeof window.QyinGlass>, bg: HTMLImageElement): void {
+  const tries = { n: 0 }
+  const apply = (): void => {
+    const denied = (Q as unknown as { optics?: { denied?: WeakSet<object> } }).optics?.denied
+    if (!denied) { if (tries.n++ < 120) requestAnimationFrame(apply); return }
+    const del = denied.delete.bind(denied)
+    denied.delete = (x: object) => (x === bg ? false : del(x))
+    denied.add(bg)
+  }
+  apply()
+}
+
 export async function installQyin(): Promise<void> {
   const late = setTimeout(() => reveal(false), REVEAL_WAIT_MS)
   void syncTuneFromServer()
@@ -179,6 +199,7 @@ export async function installQyin(): Promise<void> {
   const bg = await ensureWall()
   await bg.decode().catch(() => undefined)
   Q.configure({ backdrop: bg, theme: 'dark', quality: getTune().quality })
+  if (getTune().renderer !== 'webgl') keepBrowserBlur(Q, bg)
   clearTimeout(late)
   reveal(true)
   readyResolve(Q)
