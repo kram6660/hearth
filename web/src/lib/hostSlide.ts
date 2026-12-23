@@ -68,7 +68,7 @@ export async function slideIn(dir: -1 | 0 | 1): Promise<void> {
     const fallback = !root.classList.contains('qg-on') || document.querySelector('.home-head .qg-lens.qg-rendered') === null
     const ok = glassReady(
       el.querySelectorAll('.slot .t').length,
-      el.querySelectorAll('.slot .t.qg-host').length,
+      root.classList.contains('qg-css-tiles') ? el.querySelectorAll('.slot .t').length : el.querySelectorAll('.slot .t.qg-host').length,
       el.querySelectorAll('.qg-lens:not(.qg-rendered)').length,
       fallback,
     )

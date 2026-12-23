@@ -226,7 +226,11 @@ export async function installQyin(): Promise<void> {
       if (!el.isConnected) { mounted.delete(el); roles.delete(el); try { h.destroy() } catch { /* gone */ } }
     }
     const t = getTune()
+    const cssTiles = t.renderer !== 'webgl'
+    document.documentElement.classList.toggle('qg-css-tiles', cssTiles)
     for (const [sel, kind, role] of RULES) {
+      // Fork: in the browser-blur look tiles are drawn by CSS alone (glass.css, .qg-css-tiles).
+      if (cssTiles && (role === 'card' || role === 'icon')) continue
       document.querySelectorAll(sel).forEach((el) => {
         if (mounted.has(el) || !(el as HTMLElement).offsetWidth) return
         if (el.parentElement?.closest('.qg-surface') && kind === 'surface') return
