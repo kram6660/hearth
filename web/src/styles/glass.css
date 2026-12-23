@@ -324,7 +324,7 @@
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t,
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t.wgt,
 :root[data-glass].qg-css-tiles .board .t:hover {
-  background: rgb(255 255 255 / .035); /* allow-color: KRAM-style, the glass lifts the wallpaper a little */
+  background: rgb(12 23 46 / .2); /* allow-color: the engine's own tint (lifting it instead washed text out on bright wallpapers) */
   -webkit-backdrop-filter: blur(12.16px) saturate(1.27);
   backdrop-filter: blur(12.16px) saturate(1.27);
   box-shadow: inset 0 1px 5px rgb(246 255 255 / .14), inset 0 -1px 3px rgb(8 18 43 / .133), 0 4px 13px rgb(8 15 37 / .12), 0 0 12px rgb(255 255 255 / .07); /* allow-color: last = outer halo */
