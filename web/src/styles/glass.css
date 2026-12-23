@@ -335,10 +335,8 @@
 :root[data-glass].qg-css-tiles :is(.board, .drag-ghost) .t::after,
 :root[data-glass].qg-css-tiles .board .t:hover::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
-  /* KRAM-style rim: a soft, low-contrast glow about 3px wide instead of a
-     bright 1px line, still brightest along the engine's 145deg light. */
-  box-shadow: inset 0 0 3px 1px rgb(255 255 255 / .22), inset 0 0 1px .5px rgb(255 255 255 / .10); /* allow-color */
-  -webkit-mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .5) 35%, rgb(0 0 0 / .45) 55%, rgb(0 0 0 / .55) 72%, black 95%); /* allow-color */
-  mask: linear-gradient(145deg, black 5%, rgb(0 0 0 / .5) 35%, rgb(0 0 0 / .45) 55%, rgb(0 0 0 / .55) 72%, black 95%); /* allow-color */
+  /* KRAM-style rim: the same soft, low-contrast glow (about 3px) all the way
+     round, instead of a bright 1px line. */
+  box-shadow: inset 0 0 3px 1px rgb(255 255 255 / .16), inset 0 0 1px .5px rgb(255 255 255 / .08); /* allow-color */
   transition: none;
 }
