@@ -30,13 +30,18 @@ const shortEdge = (s: Pick<DeviceSignals, 'width' | 'height'>): number => Math.m
 
 /**
  * The kind of screen:
- *  - a mouse or trackpad makes it a desktop, whatever the size;
+ *  - a touch screen under 600px on its short edge is a phone, mouse or not;
+ *  - otherwise a mouse or trackpad makes it a desktop, whatever the size;
  *  - except an iPad, which iPadOS passes off as a Mac: a Mac has no touch
  *    screen, so touch points on a "Mac" mean an iPad;
  *  - a pure touch screen is a phone below 600px on its short edge, else a tablet.
  */
 export function classifyDevice(s: DeviceSignals): DeviceClass {
   const iPadOS = s.macPlatform && s.touchPoints > 0
+  // Fork: a touch screen this small is a phone even when the browser reports a
+  // fine pointer or hover (many Android phones do, with a stylus or Bluetooth
+  // device paired), so it never gets the 12-column desktop board.
+  if (s.touchPoints > 0 && shortEdge(s) < PHONE_MAX_SHORT_EDGE) return 'phone'
   if (s.pointer && !iPadOS) return 'desktop'
   return shortEdge(s) < PHONE_MAX_SHORT_EDGE ? 'phone' : 'tablet'
 }

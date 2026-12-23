@@ -40,6 +40,8 @@ test('classifyDevice: iPadOS passes for a Mac; touch points on a "Mac" give it a
 test('classifyDevice: a pure touch screen is a phone below 600 on its short edge, else a tablet', () => {
   assert.equal(classifyDevice(screen({ width: 844, height: 390, touchPoints: 5 })), 'phone', 'a phone on its side')
   assert.equal(classifyDevice(screen({ width: 390, height: 844, touchPoints: 5 })), 'phone', 'a phone upright')
+  assert.equal(classifyDevice(screen({ width: 395, height: 820, pointer: true, touchPoints: 5 })), 'phone', 'an Android phone that reports hover (stylus or Bluetooth device)')
+  assert.equal(classifyDevice(screen({ width: 820, height: 395, pointer: true, touchPoints: 5 })), 'phone', 'the same phone on its side')
   assert.equal(classifyDevice(screen({ width: 1180, height: 820, touchPoints: 5 })), 'tablet')
   assert.equal(classifyDevice(screen({ width: 820, height: 1180, touchPoints: 5 })), 'tablet')
   assert.equal(classifyDevice(screen({ width: 600, height: 960, touchPoints: 5 })), 'tablet', '600 is not below 600')
